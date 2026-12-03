@@ -10880,6 +10880,8 @@ body.tema-bordomavi #mathBg{ background: radial-gradient(ellipse 80% 60% at 30% 
     const m=d.getMonth()+1,g=d.getDate();
     // 🎃 Cadılar Bayramı teması 20 Ekim – 15 Kasım arası otomatik açık
     if((m===10&&g>=20)||(m===11&&g<=15)) return OZEL_GUNLER.find(o=>o.sinif==='tema-cadilar');
+    // 🎄 Yılbaşı teması 20 Aralık – 7 Ocak arası otomatik açık
+    if((m===12&&g>=20)||(m===1&&g<=7)) return OZEL_GUNLER.find(o=>o.sinif==='tema-yilbasi');
     return OZEL_GUNLER.find(o=>o.ay===m && o.gun===g) || null;
   }
   function aktifTemaUygula(){
@@ -11686,6 +11688,218 @@ if(document.body)bas();else document.addEventListener('DOMContentLoaded',bas);
 window.hkCeviriTara=function(){if(aktif())tara(document.body);};
 })();
 </script>
+<script id="ceviri3">
+/* 🇷🇺🇺🇦🇬🇪 Sayı Avcısı — RU/UK/KA ekran çevirisi: kodla üretilen soru ve panellerdeki Türkçe kalıntıları seçili dile çevirir (hkCeviri ile aynı mantık) */
+(function(){
+var RX=[
+/^❌ Yanlış! Doğru cevap:/,
+/❌ Yanlış! Cevap:/,
+/^✅ Doğru!/,
+/^⌛ Süre doldu! Cevap: /,
+/^⏰ Süre doldu! Bir can kaybettin\.$/,
+/^⏰ Süre doldu! Can kalmadı\.$/,
+/^⏰ Süre doldu!/,
+/^Süre doldu!/,
+/^Canın bitti! Doğru cevap:/,
+/^Canın bitti! Cevap:/,
+/^Canın bitti!/,
+/^🎉 Tebrikler! Tüm soruları doğru!/,
+/^🤔 Geçerli bir sayı gir!$/,
+/Soru (\d+)\/(\d+)/g,
+/^Puan:$/,
+/^Skor:?$/,
+/^⏱ Süre:\s*$/,
+/^sn$/,
+/^(\d+) sn$/,
+/^SEN$/,
+/^🤖 AXIOM düşünüyor\.\.\.$/,
+/^🤖 AXIOM cevapladı ✅$/,
+/^✔ Cevapla$/,
+/^Cevapla$/,
+/^← Geri$/,
+/^Geri$/,
+/^Kapat$/,
+/ · Kolay$/,
+/ · Orta$/,
+/ · Ultra Zor$/,
+/ · Zor$/,
+/^🟢 Kolay$/,
+/^🟡 Orta$/,
+/^🔴 Zor$/,
+/^🟣 Ultra Zor$/,
+/Ters\/Bileşke/,
+/^Hız-Yol-Zaman$/,
+/^Bir araç saatte (\d+) km hızla (\d+) saat gidiyor\.$/,
+/^Kat ettiği yol kaç km\?$/,
+/^Bir araç saatte (\d+) km hızla (\d+) km gidecek\.$/,
+/^Kaç saat sürer\?$/,
+/^Bir araç (\d+) saatte (\d+) km yol aldı\.$/,
+/^Ortalama hızı kaç km\/s\?$/,
+/^A ve B, (\d+) km uzaktan birbirine doğru hareket ediyor\. A: (\d+) km\/s, B: (\d+) km\/s\.$/,
+/^Kaç saat sonra buluşurlar\?$/,
+/^İki araç aynı noktadan zıt yönlere hareket ediyor\. Hızları (\d+) ve (\d+) km\/s\.$/,
+/^([\d.]+) saat sonra aralarındaki uzaklık kaç km\?$/,
+/^Arkasında (\d+) km olan aracı (\d+) km\/s hızlı araç kovalıyor\. Önden giden (\d+) km\/s\.$/,
+/^Kaç saat sonra yakalar\?$/,
+/^Bir araç giderken (\d+) km\/s, dönerken (\d+) km\/s hız yapıyor\.$/,
+/^Ortalama hız kaç km\/s\? \(tam sayı\)$/,
+/^A şehrine gidiş (\d+) km\/s, dönüş (\d+) km\/s\. Mesafe (\d+) km\.$/,
+/^Toplam süre kaç saat\? \(tam sayı\)$/,
+/^(\d+) km\/s hızlı, (\d+) m uzunluğundaki tren (\d+) m köprüyü geçiyor\.$/,
+/^Geçiş süresi kaç saniye\?$/,
+/^Kayık durgun suda (\d+) km\/s\. Nehir akıntısı (\d+) km\/s\.$/,
+/^Akıntıyla ([\d.]+) saat \+ akıntıya karşı ([\d.]+) saat giden kayık toplam kaç km\?$/,
+/^Uçak rüzgarsız (\d+) km\/s\. Rüzgar (\d+) km\/s\.$/,
+/^(\d+) km gidip dönüşte toplam süre\? \(tam sayı saat\)$/,
+/^A (\d+) km\/s, B (\d+) km\/s aynı yönde\. Aralarında (\d+) km var\.$/,
+/^A, B’yi kaç saatte yakalar\?$/,
+/^Permütasyon & Kombinasyon$/,
+/^🎲 Permütasyon & Kombinasyon — Zorluk seç:$/,
+/^🟢 Kolay: P\(n,r\) temel\s+\|\s+10 ❤️\s+\|\s+10sn$/,
+/^🟡 Orta: C\(n,r\)\s+\|\s+8 ❤️\s+\|\s+20sn$/,
+/^🔴 Zor: Karışık P&C\s+\|\s+5 ❤️\s+\|\s+30sn$/,
+/^🟣 Ultra: Çok adımlı\s+\|\s+3 ❤️\s+\|\s+50sn$/,
+/^(\d+) farklı nesne yan yana dizilecek\.$/,
+/^Kaç farklı diziliş vardır\?$/,
+/^Kaç farklı diziliş olur\?$/,
+/^(\d+) kişi yuvarlak masaya oturuyor\.$/,
+/^Kaç farklı oturma düzeni vardır\?$/,
+/^(\d+) kişilik gruptan (\d+) kişi seçilecek\.$/,
+/^Kaç farklı seçim yapılabilir\?$/,
+/^(\d+) renk arasından (\d+) renk seçip sırayla boyayacağız\.$/,
+/^Kaç farklı boyama yapılabilir\?$/,
+/^(\d+) kişiden (\d+) kişi seçilip sıraya dizilecek\.$/,
+/^(\d+) elemanlı bir kümeden yerine koyarak (\d+) eleman seçiliyor\.$/,
+/^(\d+) kadın (\d+) erkek arasından (\d+) kadın (\d+) erkek seçilecek\.$/,
+/^Kaç farklı komite kurulabilir\?$/,
+/^(\d+) özdeş kırmızı \+ (\d+) özdeş mavi top yan yana diziliyor\.$/,
+/^(\d+) farklı boncuk kolye yapılacak \(baş-son aynı, çevirme sayılmıyor\)\.$/,
+/^Kaç farklı kolye yapılabilir\?$/,
+/^(\d+) çeşit meyve arasından yerine koyarak (\d+) meyve seçilecek\.$/,
+/^🟢 AXIOM Kolay: Yavaş, %70 doğru\s+\|\s+10 soru$/,
+/^🟡 AXIOM Orta: Orta hız, %85 doğru\s+\|\s+10 soru$/,
+/^🔴 AXIOM Zor: Hızlı, %95 doğru\s+\|\s+10 soru$/,
+/^🟣 AXIOM Ultra: Çok hızlı, %100 doğru\s+\|\s+10 soru$/,
+/^➕➖✖️➗ 4 İşlem$/,
+/^➗ EBOB\/EKOK$/,
+/^💬 Sayı$/,
+/^🚀 Hız$/,
+/^🚀 Hareket&Hız$/,
+/^📊 TYT İst$/,
+/^🔵 TYT Küme$/,
+/^📈 AYT Türev$/,
+/^∫ AYT İntegral$/,
+/^㏒ AYT Logaritma$/,
+/^Hangi oyun modu\?$/,
+/^(\d+\/\d+) = \? \(sadeleştir\)$/,
+/^Yüzde Hesabı$/,
+/^(\d+) sayısının %(\d+)'?s?i? kaçtır\?$/,
+/^(\d+) sayısının %(\d+)'[a-zı]+ kaçtır\?$/,
+/^(\d+), (\d+) sayısının yüzde kaçıdır\?$/,
+/^📐 TYT Problemler/,
+/^📊 TYT Veri & İstatistik/,
+/^📊 TYT İstatistik$/,
+/^🔵 TYT Kümeler/,
+/^Sayı Problemi/,
+/^Ardışık Sayı/,
+/^Yaş Problemi/,
+/^Hız Problemi/,
+/^Kar-Zarar/,
+/^Ortalama( ·|$)/,
+/^Medyan/,
+/^Mod( ·|$)/,
+/^Küme Birleşimi/,
+/^Küme Formülü/,
+/^Küme Problemi/,
+/^Kesişim( ·|$)/,
+/^Tümleme/,
+/^Ayrık Kümeler/,
+/^Bir sayının 3 katından 7 çıkarılınca (\d+) oluyor\. Sayı kaçtır\?$/,
+/^İki ardışık sayının toplamı (\d+)\. Küçük sayı kaçtır\?$/,
+/^Bir sayının (\d+) fazlası (\d+)\. Sayı nedir\?$/,
+/^Anne (\d+) yaşında, kız (\d+) yaşında\. Anne kızının kaç katı yaşındadır\?$/,
+/^Ali (\d+) yaşında, kardeşi (\d+) yaşında\. Kaç yıl sonra yaşları toplamı (\d+) olur\?$/,
+/^(\d+)km\/s hızla giden araç (\d+) saatte kaç km yol alır\?$/,
+/^(\d+) km yol (\d+) km\/s hızla kaç saatte alınır\?$/,
+/^(\d+) TL'ye alınan ürün %(\d+) karla satılınca satış fiyatı kaç TL olur\?$/,
+/^(\d+) TL'lik ürün %(\d+) zarar edilince ([\d.]+) TL'ye satılmış\. Maliyet kaç TL\?$/,
+/^Sayılar: (.+)\. Ortalama kaçtır\?$/,
+/^Sıralı sayılar: (.+)\. Medyan kaçtır\?$/,
+/^Veri: (.+)\. Mod kaçtır\?$/,
+/^(\d+) sayının ortalaması (\d+)\. Toplam kaçtır\?$/,
+/^Dizi: (.+)\. 5\. eleman (\d+) eklense ortalama kaç olur\?$/,
+/^(\d+) kişinin toplamı (\d+)\. Ortalama = \?$/,
+/^A kümesinde (\d+), B kümesinde (\d+) eleman var\. Kesişimde (\d+) eleman varsa birleşimde kaç eleman var\?$/,
+/^(\d+) kişiden (\d+) sadece A'yı, (\d+) sadece B'yi seviyor\. İkisini de seven (\d+) kişi\. Hiçbirini sevmeyen\?$/,
+/^A=\{1,2,3,4,5\}, B=\{3,4,5,6,7\}\. A∩B kaç elemanlıdır\?$/,
+/^Evrensel küme 20 elemanlı, A kümesi (\d+) elemanlı\. A tümlemesi kaç elemanlıdır\?$/,
+/^\|A\|=(\d+), \|B\|=(\d+), A ve B ayrık kümeler\. \|A∪B\|=\?$/,
+/^🎖️ Rütbe$/,
+/🌱 Çaylak/,
+/📗 Öğrenci/,
+/📘 Çırak/,
+/📙 Kalfa/,
+/🏅 Usta/,
+/🥈 Uzman/,
+/🥇 Büyük Usta/,
+/👑 Sayı Avcısı Efsanesi/,
+/^🗓️ ÖZEL GÜNLER$/,
+/^⚽ TAKIM RENKLERİ$/,
+/^Çaylak/,
+/^Öğrenci/,
+/^Çırak/,
+/^Kalfa/,
+/^Usta/,
+/^Uzman/,
+/^Büyük Usta/,
+/^Sayı Avcısı Efsanesi/,
+/ \(Şu an\)$/,
+/^(\d+)\+ doğru cevap$/,
+/^Toplam (\d+) doğru cevap$/,
+/^Sonraki: (\S+) (.+) — (\d+) doğru cevap kaldı$/,
+/^🏆 En üst rütbedesin!$/,
+/^🎨 Tema Seç$/,
+/^Karanlık\/Açık mod ayrı bir ayardır — burada sadece görünüm\/renk seçilir\.$/,
+/^📅 Otomatik \(bugünün tarihine göre\)/,
+/^⬛ Yok \(tema kapalı\)/,
+/^☰ Menü$/,
+/^Sayı Avcısı · Beta 1$/,
+/^Ana Menü \(oyun seçimi\)$/,
+/^⚙️ Ayarlar$/,
+/^Ses$/,
+/^Ses Paketi$/,
+/^Grafik$/,
+/^Gece \/ Gündüz$/,
+/^Tema$/,
+/^👤 Ben$/,
+/^Profil$/,
+/^Başarımlar$/,
+/^Zayıf Nokta$/,
+/^Günlük Ödül$/,
+/^Hakkında & Lisans$/,
+/^ℹ️ Hakkında & Lisans$/,
+/^Tüm hakları saklıdır\.$/,
+/^🎯 Sayı Avcısı bağımsız bir eğitim oyunudur\..*/,
+/^🎨 Tüm çizimler, ikonlar ve temalar Catanadev tarafından yapılmıştır\..*/,
+/^🔒 Kişisel veri toplanmaz; ilerlemen sadece bu cihazda saklanır\.$/,
+/^📜 Açık lisanslı kaynaklar:.*/,
+/^İzinsiz kopyalanması, satılması ve dağıtılması yasaktır\.$/,
+/^Cevap\.\.\.$/,
+/^Tahminin\.\.\.$/
+];
+var TL={"ru": ["❌ Неверно! Правильный ответ:", "❌ Неверно! Ответ:", "✅ Верно!", "⌛ Время вышло! Ответ: ", "⏰ Время вышло! Ты потерял жизнь.", "⏰ Время вышло! Жизней не осталось.", "⏰ Время вышло!", "Время вышло!", "Жизни закончились! Правильный ответ:", "Жизни закончились! Ответ:", "Жизни закончились!", "🎉 Поздравляем! Все ответы верны!", "🤔 Введи правильное число!", "Вопрос $1/$2", "Очки:", "Счёт:", "⏱ Время: ", "с", "$1 с", "ТЫ", "🤖 AXIOM думает...", "🤖 AXIOM ответил ✅", "✔ Ответить", "Ответить", "← Назад", "Назад", "Закрыть", " · Лёгкий", " · Средний", " · Ультра сложный", " · Сложный", "🟢 Лёгкий", "🟡 Средний", "🔴 Сложный", "🟣 Ультра сложный", "Обратная/Композиция", "Скорость-Путь-Время", "Машина едет $2 ч со скоростью $1 км/ч.", "Сколько км она проехала?", "Машина проедет $2 км со скоростью $1 км/ч.", "Сколько часов это займёт?", "Машина проехала $2 км за $1 ч.", "Какова её средняя скорость в км/ч?", "A и B движутся навстречу друг другу с расстояния $1 км. A: $2 км/ч, B: $3 км/ч.", "Через сколько часов они встретятся?", "Две машины выехали из одной точки в противоположные стороны. Их скорости $1 и $2 км/ч.", "Каким будет расстояние между ними через $1 ч (в км)?", "Машина со скоростью $2 км/ч догоняет машину, которая впереди на $1 км. Передняя едет $3 км/ч.", "Через сколько часов догонит?", "Машина едет туда со скоростью $1 км/ч, обратно — $2 км/ч.", "Какова средняя скорость в км/ч? (целое число)", "До города A туда $1 км/ч, обратно $2 км/ч. Расстояние $3 км.", "Сколько часов всего? (целое число)", "Поезд длиной $2 м со скоростью $1 км/ч проходит мост длиной $3 м.", "Сколько секунд займёт проход?", "Лодка в стоячей воде: $1 км/ч. Течение реки: $2 км/ч.", "Лодка шла $1 ч по течению и $2 ч против течения. Сколько км всего?", "Самолёт без ветра: $1 км/ч. Ветер: $2 км/ч.", "Общее время туда и обратно на $1 км? (целое число часов)", "A $1 км/ч, B $2 км/ч в одном направлении. Между ними $3 км.", "За сколько часов A догонит B?", "Перестановки и сочетания", "🎲 Перестановки и сочетания — выбери сложность:", "🟢 Лёгкий: базовые P(n,r) | 10 ❤️ | 10с", "🟡 Средний: C(n,r) | 8 ❤️ | 20с", "🔴 Сложный: смешанные P&C | 5 ❤️ | 30с", "🟣 Ультра: многошаговые | 3 ❤️ | 50с", "$1 разных предметов ставят в ряд.", "Сколько существует расстановок?", "Сколько получится расстановок?", "$1 человек садятся за круглый стол.", "Сколько существует способов рассадки?", "Из группы в $1 человек выбирают $2.", "Сколькими способами можно выбрать?", "Из $1 цветов выбирают $2 и красят по порядку.", "Сколькими способами можно покрасить?", "Из $1 человек выбирают $2 и ставят в ряд.", "Из множества в $1 элементов выбирают $2 элементов с возвращением.", "Из $1 женщин и $2 мужчин выбирают $3 женщин и $4 мужчин.", "Сколько разных комитетов можно составить?", "$1 одинаковых красных + $2 одинаковых синих шаров ставят в ряд.", "Делают ожерелье из $1 разных бусин (переворот не считается).", "Сколько разных ожерелий можно сделать?", "Из $1 видов фруктов выбирают $2 фруктов с возвращением.", "🟢 AXIOM Лёгкий: медленно, 70% верно | 10 вопросов", "🟡 AXIOM Средний: средне, 85% верно | 10 вопросов", "🔴 AXIOM Сложный: быстро, 95% верно | 10 вопросов", "🟣 AXIOM Ультра: очень быстро, 100% верно | 10 вопросов", "➕➖✖️➗ 4 действия", "➗ НОД/НОК", "💬 Число", "🚀 Скорость", "🚀 Движение и скорость", "📊 TYT Стат", "🔵 TYT Множества", "📈 AYT Производная", "∫ AYT Интеграл", "㏒ AYT Логарифм", "Какой режим игры?", "$1 = ? (сократи)", "Проценты", "Сколько составляет $2% от $1?", "Сколько составляет $2% от $1?", "Сколько процентов составляет $1 от $2?", "📐 TYT Задачи", "📊 TYT Данные и статистика", "📊 TYT Статистика", "🔵 TYT Множества", "Задача на числа", "Последовательные числа", "Задача на возраст", "Задача на скорость", "Прибыль-убыток", "Среднее$1", "Медиана", "Мода$1", "Объединение множеств", "Формула множеств", "Задача на множества", "Пересечение$1", "Дополнение", "Непересекающиеся множества", "Если из утроенного числа вычесть 7, получится $1. Найди число.", "Сумма двух последовательных чисел $1. Найди меньшее.", "Число, увеличенное на $1, равно $2. Найди число.", "Маме $1 лет, дочери $2. Во сколько раз мама старше?", "Али $1 лет, его брату $2. Через сколько лет сумма их возрастов будет $3?", "Сколько км проедет машина за $2 ч со скоростью $1 км/ч?", "За сколько часов проедут $1 км со скоростью $2 км/ч?", "Товар купили за $1 TL и продали с прибылью $2%. Какова цена продажи в TL?", "Товар продали с убытком $2% за $3 TL. Какова себестоимость в TL?", "Числа: $1. Найди среднее.", "Упорядоченные числа: $1. Найди медиану.", "Данные: $1. Найди моду.", "Среднее $1 чисел равно $2. Найди сумму.", "Ряд: $1. Каким станет среднее, если добавить 5-й элемент $2?", "Сумма $1 человек равна $2. Среднее = ?", "В множестве A $1 элементов, в B — $2. Если в пересечении $3 элементов, сколько элементов в объединении?", "Из $1 человек $2 любят только A, $3 только B. Оба любят $4. Сколько не любят ни одного?", "A={1,2,3,4,5}, B={3,4,5,6,7}. Сколько элементов в A∩B?", "Универсальное множество из 20 элементов, A — из $1. Сколько элементов в дополнении A?", "|A|=$1, |B|=$2, A и B не пересекаются. |A∪B|=?", "🎖️ Звание", "🌱 Новичок", "📗 Ученик", "📘 Подмастерье", "📙 Мастеровой", "🏅 Мастер", "🥈 Эксперт", "🥇 Гроссмейстер", "👑 Легенда Охотника за числами", "🗓️ ОСОБЫЕ ДНИ", "⚽ КОМАНДНЫЕ ЦВЕТА", "Новичок", "Ученик", "Подмастерье", "Мастеровой", "Мастер", "Эксперт", "Гроссмейстер", "Легенда Охотника за числами", " (Сейчас)", "$1+ верных ответов", "Всего $1 верных ответов", "Далее: $1 $2 — осталось $3 верных ответов", "🏆 Ты на высшем звании!", "🎨 Выбор темы", "Тёмный/светлый режим — отдельная настройка, здесь выбирается только вид и цвет.", "📅 Авто (по сегодняшней дате)", "⬛ Нет (тема выключена)", "☰ Меню", "Охотник за числами · Beta 1", "Главное меню (выбор игры)", "⚙️ Настройки", "Звук", "Звуковой пакет", "Графика", "Ночь / День", "Тема", "👤 Я", "Профиль", "Достижения", "Слабые места", "Ежедневная награда", "О игре и лицензия", "ℹ️ О игре и лицензия", "Все права защищены.", "🎯 Охотник за числами — независимая обучающая игра. Вопросы создаются программой; названия экзаменов (например, TYT/AYT) указывают только уровень темы и не связаны с официальными организациями.", "🎨 Все рисунки, иконки и темы созданы Catanadev. 🔊 Звуки и музыка генерируются программой (без записей).", "🔒 Личные данные не собираются; прогресс хранится только на этом устройстве.", "📜 Ресурсы с открытой лицензией: шрифт Outfit (SIL Open Font License 1.1, Google Fonts); флаги — простые значки, нарисованные в игре.", "Копирование, продажа и распространение без разрешения запрещены.", "Ответ...", "Твоя догадка..."], "uk": ["❌ Неправильно! Правильна відповідь:", "❌ Неправильно! Відповідь:", "✅ Правильно!", "⌛ Час вийшов! Відповідь: ", "⏰ Час вийшов! Ти втратив життя.", "⏰ Час вийшов! Життів не залишилося.", "⏰ Час вийшов!", "Час вийшов!", "Життя закінчилися! Правильна відповідь:", "Життя закінчилися! Відповідь:", "Життя закінчилися!", "🎉 Вітаємо! Усі відповіді правильні!", "🤔 Введи правильне число!", "Питання $1/$2", "Бали:", "Рахунок:", "⏱ Час: ", "с", "$1 с", "ТИ", "🤖 AXIOM думає...", "🤖 AXIOM відповів ✅", "✔ Відповісти", "Відповісти", "← Назад", "Назад", "Закрити", " · Легкий", " · Середній", " · Ультра складний", " · Складний", "🟢 Легкий", "🟡 Середній", "🔴 Складний", "🟣 Ультра складний", "Обернена/Композиція", "Швидкість-Шлях-Час", "Автомобіль їде $2 год зі швидкістю $1 км/год.", "Скільки км він проїхав?", "Автомобіль проїде $2 км зі швидкістю $1 км/год.", "Скільки годин це займе?", "Автомобіль проїхав $2 км за $1 год.", "Яка його середня швидкість у км/год?", "A і B рухаються назустріч одне одному з відстані $1 км. A: $2 км/год, B: $3 км/год.", "Через скільки годин вони зустрінуться?", "Два автомобілі виїхали з однієї точки в протилежні боки. Їхні швидкості $1 і $2 км/год.", "Якою буде відстань між ними через $1 год (у км)?", "Автомобіль зі швидкістю $2 км/год наздоганяє автомобіль, що попереду на $1 км. Передній їде $3 км/год.", "Через скільки годин наздожене?", "Автомобіль їде туди зі швидкістю $1 км/год, назад — $2 км/год.", "Яка середня швидкість у км/год? (ціле число)", "До міста A туди $1 км/год, назад $2 км/год. Відстань $3 км.", "Скільки годин загалом? (ціле число)", "Потяг довжиною $2 м зі швидкістю $1 км/год проходить міст довжиною $3 м.", "Скільки секунд триватиме проходження?", "Човен у стоячій воді: $1 км/год. Течія річки: $2 км/год.", "Човен ішов $1 год за течією і $2 год проти течії. Скільки км загалом?", "Літак без вітру: $1 км/год. Вітер: $2 км/год.", "Загальний час туди й назад на $1 км? (ціле число годин)", "A $1 км/год, B $2 км/год в одному напрямку. Між ними $3 км.", "За скільки годин A наздожене B?", "Перестановки та комбінації", "🎲 Перестановки та комбінації — обери складність:", "🟢 Легкий: базові P(n,r) | 10 ❤️ | 10с", "🟡 Середній: C(n,r) | 8 ❤️ | 20с", "🔴 Складний: змішані P&C | 5 ❤️ | 30с", "🟣 Ультра: багатокрокові | 3 ❤️ | 50с", "$1 різних предметів ставлять у ряд.", "Скільки існує розстановок?", "Скільки вийде розстановок?", "$1 людей сідають за круглий стіл.", "Скільки існує способів розсадки?", "З групи з $1 людей обирають $2.", "Скількома способами можна обрати?", "З $1 кольорів обирають $2 і фарбують по черзі.", "Скількома способами можна пофарбувати?", "З $1 людей обирають $2 і ставлять у ряд.", "З множини з $1 елементів обирають $2 елементів із поверненням.", "З $1 жінок і $2 чоловіків обирають $3 жінок і $4 чоловіків.", "Скільки різних комітетів можна скласти?", "$1 однакових червоних + $2 однакових синіх куль ставлять у ряд.", "Роблять намисто з $1 різних намистин (перевертання не враховується).", "Скільки різних намист можна зробити?", "З $1 видів фруктів обирають $2 фруктів із поверненням.", "🟢 AXIOM Легкий: повільно, 70% правильно | 10 питань", "🟡 AXIOM Середній: середньо, 85% правильно | 10 питань", "🔴 AXIOM Складний: швидко, 95% правильно | 10 питань", "🟣 AXIOM Ультра: дуже швидко, 100% правильно | 10 питань", "➕➖✖️➗ 4 дії", "➗ НСД/НСК", "💬 Число", "🚀 Швидкість", "🚀 Рух і швидкість", "📊 TYT Стат", "🔵 TYT Множини", "📈 AYT Похідна", "∫ AYT Інтеграл", "㏒ AYT Логарифм", "Який режим гри?", "$1 = ? (скороти)", "Відсотки", "Скільки становить $2% від $1?", "Скільки становить $2% від $1?", "Скільки відсотків становить $1 від $2?", "📐 TYT Задачі", "📊 TYT Дані та статистика", "📊 TYT Статистика", "🔵 TYT Множини", "Задача на числа", "Послідовні числа", "Задача на вік", "Задача на швидкість", "Прибуток-збиток", "Середнє$1", "Медіана", "Мода$1", "Об'єднання множин", "Формула множин", "Задача на множини", "Перетин$1", "Доповнення", "Неперетинні множини", "Якщо від потроєного числа відняти 7, вийде $1. Знайди число.", "Сума двох послідовних чисел $1. Знайди менше.", "Число, збільшене на $1, дорівнює $2. Знайди число.", "Мамі $1 років, доньці $2. У скільки разів мама старша?", "Алі $1 років, його братові $2. Через скільки років сума їхніх віків буде $3?", "Скільки км проїде автомобіль за $2 год зі швидкістю $1 км/год?", "За скільки годин проїдуть $1 км зі швидкістю $2 км/год?", "Товар купили за $1 TL і продали з прибутком $2%. Яка ціна продажу в TL?", "Товар продали зі збитком $2% за $3 TL. Яка собівартість у TL?", "Числа: $1. Знайди середнє.", "Впорядковані числа: $1. Знайди медіану.", "Дані: $1. Знайди моду.", "Середнє $1 чисел дорівнює $2. Знайди суму.", "Ряд: $1. Яким стане середнє, якщо додати 5-й елемент $2?", "Сума $1 людей дорівнює $2. Середнє = ?", "У множині A $1 елементів, у B — $2. Якщо в перетині $3 елементів, скільки елементів в об'єднанні?", "З $1 людей $2 люблять тільки A, $3 тільки B. Обидва люблять $4. Скільки не люблять жодного?", "A={1,2,3,4,5}, B={3,4,5,6,7}. Скільки елементів в A∩B?", "Універсальна множина з 20 елементів, A — з $1. Скільки елементів у доповненні A?", "|A|=$1, |B|=$2, A і B не перетинаються. |A∪B|=?", "🎖️ Звання", "🌱 Новачок", "📗 Учень", "📘 Підмайстер", "📙 Ремісник", "🏅 Майстер", "🥈 Експерт", "🥇 Гросмейстер", "👑 Легенда Мисливця за числами", "🗓️ ОСОБЛИВІ ДНІ", "⚽ КОМАНДНІ КОЛЬОРИ", "Новачок", "Учень", "Підмайстер", "Ремісник", "Майстер", "Експерт", "Гросмейстер", "Легенда Мисливця за числами", " (Зараз)", "$1+ правильних відповідей", "Усього $1 правильних відповідей", "Далі: $1 $2 — залишилося $3 правильних відповідей", "🏆 Ти на найвищому званні!", "🎨 Вибір теми", "Темний/світлий режим — окреме налаштування, тут обирається лише вигляд і колір.", "📅 Авто (за сьогоднішньою датою)", "⬛ Немає (тему вимкнено)", "☰ Меню", "Мисливець за числами · Beta 1", "Головне меню (вибір гри)", "⚙️ Налаштування", "Звук", "Звуковий пакет", "Графіка", "Ніч / День", "Тема", "👤 Я", "Профіль", "Досягнення", "Слабкі місця", "Щоденна нагорода", "Про гру та ліцензія", "ℹ️ Про гру та ліцензія", "Усі права захищено.", "🎯 Мисливець за числами — незалежна навчальна гра. Питання створює програма; назви іспитів (наприклад, TYT/AYT) вказують лише рівень теми й не пов'язані з офіційними організаціями.", "🎨 Усі малюнки, іконки й теми створені Catanadev. 🔊 Звуки й музика генеруються програмою (без записів).", "🔒 Особисті дані не збираються; прогрес зберігається лише на цьому пристрої.", "📜 Ресурси з відкритою ліцензією: шрифт Outfit (SIL Open Font License 1.1, Google Fonts); прапори — прості значки, намальовані в грі.", "Копіювання, продаж і поширення без дозволу заборонено.", "Відповідь...", "Твоя здогадка..."], "ka": ["❌ არასწორია! სწორი პასუხი:", "❌ არასწორია! პასუხი:", "✅ სწორია!", "⌛ დრო ამოიწურა! პასუხი: ", "⏰ დრო ამოიწურა! ერთი სიცოცხლე დაკარგე.", "⏰ დრო ამოიწურა! სიცოცხლე აღარ დარჩა.", "⏰ დრო ამოიწურა!", "დრო ამოიწურა!", "სიცოცხლე ამოგეწურა! სწორი პასუხი:", "სიცოცხლე ამოგეწურა! პასუხი:", "სიცოცხლე ამოგეწურა!", "🎉 გილოცავ! ყველა პასუხი სწორია!", "🤔 შეიყვანე სწორი რიცხვი!", "კითხვა $1/$2", "ქულა:", "ანგარიში:", "⏱ დრო: ", "წმ", "$1 წმ", "შენ", "🤖 AXIOM ფიქრობს...", "🤖 AXIOM-მა უპასუხა ✅", "✔ პასუხი", "პასუხი", "← უკან", "უკან", "დახურვა", " · მარტივი", " · საშუალო", " · ულტრა რთული", " · რთული", "🟢 მარტივი", "🟡 საშუალო", "🔴 რთული", "🟣 ულტრა რთული", "შებრუნებული/კომპოზიცია", "სიჩქარე-გზა-დრო", "მანქანა $2 საათი მოძრაობს $1 კმ/სთ სიჩქარით.", "რამდენი კმ გაიარა?", "მანქანა $1 კმ/სთ სიჩქარით $2 კმ-ს გაივლის.", "რამდენ საათს დასჭირდება?", "მანქანამ $1 საათში $2 კმ გაიარა.", "რა არის მისი საშუალო სიჩქარე კმ/სთ-ში?", "A და B ერთმანეთისკენ მოძრაობენ $1 კმ მანძილიდან. A: $2 კმ/სთ, B: $3 კმ/სთ.", "რამდენი საათის შემდეგ შეხვდებიან?", "ორი მანქანა ერთი წერტილიდან საპირისპირო მხარეს გავიდა. სიჩქარეები: $1 და $2 კმ/სთ.", "$1 საათის შემდეგ რა მანძილი იქნება მათ შორის (კმ)?", "$2 კმ/სთ სიჩქარის მანქანა მისდევს $1 კმ-ით წინ მყოფ მანქანას. წინა მოძრაობს $3 კმ/სთ-ით.", "რამდენი საათის შემდეგ დაეწევა?", "მანქანა იქით მიდის $1 კმ/სთ-ით, უკან — $2 კმ/სთ-ით.", "რა არის საშუალო სიჩქარე კმ/სთ-ში? (მთელი რიცხვი)", "ქალაქ A-მდე იქით $1 კმ/სთ, უკან $2 კმ/სთ. მანძილი $3 კმ.", "სულ რამდენი საათი? (მთელი რიცხვი)", "$2 მ სიგრძის, $1 კმ/სთ სიჩქარის მატარებელი $3 მ სიგრძის ხიდზე გადის.", "რამდენ წამს დასჭირდება გავლა?", "ნავი მდგარ წყალში: $1 კმ/სთ. მდინარის დინება: $2 კმ/სთ.", "ნავი $1 საათი დინების მიმართულებით და $2 საათი დინების საწინააღმდეგოდ მიდიოდა. სულ რამდენი კმ?", "თვითმფრინავი უქარო ამინდში: $1 კმ/სთ. ქარი: $2 კმ/სთ.", "$1 კმ-ზე იქით და უკან ჯამური დრო? (მთელი საათი)", "A $1 კმ/სთ, B $2 კმ/სთ ერთი მიმართულებით. მათ შორის $3 კმ-ია.", "რამდენ საათში დაეწევა A B-ს?", "გადანაცვლება და კომბინაცია", "🎲 გადანაცვლება და კომბინაცია — აირჩიე სირთულე:", "🟢 მარტივი: საბაზისო P(n,r) | 10 ❤️ | 10წმ", "🟡 საშუალო: C(n,r) | 8 ❤️ | 20წმ", "🔴 რთული: შერეული P&C | 5 ❤️ | 30წმ", "🟣 ულტრა: მრავალსაფეხურიანი | 3 ❤️ | 50წმ", "$1 სხვადასხვა საგანი რიგში უნდა დალაგდეს.", "რამდენი განლაგება არსებობს?", "რამდენი განლაგება გამოვა?", "$1 ადამიანი მრგვალ მაგიდასთან სხდება.", "დასხდომის რამდენი წესი არსებობს?", "$1 კაციანი ჯგუფიდან $2 ადამიანი უნდა აირჩიონ.", "რამდენი სხვადასხვა არჩევანია შესაძლებელი?", "$1 ფერიდან $2 ფერს ირჩევენ და რიგრიგობით ღებავენ.", "რამდენი სხვადასხვა შეღებვაა შესაძლებელი?", "$1 ადამიანიდან $2-ს ირჩევენ და რიგში აყენებენ.", "$1 ელემენტიან სიმრავლიდან დაბრუნებით $2 ელემენტს ირჩევენ.", "$1 ქალიდან და $2 კაციდან $3 ქალს და $4 კაცს ირჩევენ.", "რამდენი სხვადასხვა კომიტეტის შედგენაა შესაძლებელი?", "$1 ერთნაირი წითელი + $2 ერთნაირი ლურჯი ბურთი რიგში ლაგდება.", "$1 სხვადასხვა მძივისგან ყელსაბამს აკეთებენ (გადაბრუნება არ ითვლება).", "რამდენი სხვადასხვა ყელსაბამის გაკეთებაა შესაძლებელი?", "$1 სახეობის ხილიდან დაბრუნებით $2 ხილს ირჩევენ.", "🟢 AXIOM მარტივი: ნელი, 70% სწორი | 10 კითხვა", "🟡 AXIOM საშუალო: საშუალო სიჩქარე, 85% სწორი | 10 კითხვა", "🔴 AXIOM რთული: სწრაფი, 95% სწორი | 10 კითხვა", "🟣 AXIOM ულტრა: ძალიან სწრაფი, 100% სწორი | 10 კითხვა", "➕➖✖️➗ 4 მოქმედება", "➗ უსგ/უსჯ", "💬 რიცხვი", "🚀 სიჩქარე", "🚀 მოძრაობა და სიჩქარე", "📊 TYT სტატ", "🔵 TYT სიმრავლეები", "📈 AYT წარმოებული", "∫ AYT ინტეგრალი", "㏒ AYT ლოგარითმი", "რომელი თამაშის რეჟიმი?", "$1 = ? (შეკვეცე)", "პროცენტები", "რამდენია $1-ის $2%?", "რამდენია $1-ის $2%?", "$2-ის რამდენი პროცენტია $1?", "📐 TYT ამოცანები", "📊 TYT მონაცემები და სტატისტიკა", "📊 TYT სტატისტიკა", "🔵 TYT სიმრავლეები", "რიცხვითი ამოცანა", "მიმდევრობითი რიცხვები", "ასაკის ამოცანა", "სიჩქარის ამოცანა", "მოგება-ზარალი", "საშუალო$1", "მედიანა", "მოდა$1", "სიმრავლეთა გაერთიანება", "სიმრავლეთა ფორმულა", "სიმრავლეთა ამოცანა", "თანაკვეთა$1", "დამატება", "არათანამკვეთი სიმრავლეები", "რიცხვის გასამმაგებულს 7 რომ გამოვაკლოთ, მივიღებთ $1-ს. რა არის რიცხვი?", "ორი მიმდევრობითი რიცხვის ჯამი $1-ია. რა არის უმცირესი?", "რიცხვს $1 რომ დავუმატოთ, მივიღებთ $2-ს. რა არის რიცხვი?", "დედა $1 წლისაა, ქალიშვილი $2 წლის. რამდენჯერ უფროსია დედა?", "ალი $1 წლისაა, მისი ძმა $2 წლის. რამდენი წლის შემდეგ იქნება მათი ასაკების ჯამი $3?", "$1 კმ/სთ სიჩქარის მანქანა $2 საათში რამდენ კმ-ს გაივლის?", "$1 კმ $2 კმ/სთ სიჩქარით რამდენ საათში გაივლება?", "$1 TL-ად ნაყიდი ნივთი $2% მოგებით გაიყიდა. რა არის გასაყიდი ფასი TL-ში?", "ნივთი $2% ზარალით $3 TL-ად გაიყიდა. რა არის თვითღირებულება TL-ში?", "რიცხვები: $1. რა არის საშუალო?", "დალაგებული რიცხვები: $1. რა არის მედიანა?", "მონაცემები: $1. რა არის მოდა?", "$1 რიცხვის საშუალო $2-ია. რა არის ჯამი?", "მწკრივი: $1. რა იქნება საშუალო, თუ მე-5 ელემენტად $2 დაემატება?", "$1 ადამიანის ჯამი $2-ია. საშუალო = ?", "A სიმრავლეში $1 ელემენტია, B-ში — $2. თუ თანაკვეთაში $3 ელემენტია, რამდენია გაერთიანებაში?", "$1 ადამიანიდან $2-ს მხოლოდ A მოსწონს, $3-ს მხოლოდ B. ორივე მოსწონს $4-ს. რამდენს არ მოსწონს არცერთი?", "A={1,2,3,4,5}, B={3,4,5,6,7}. რამდენი ელემენტია A∩B-ში?", "უნივერსალური სიმრავლე 20 ელემენტიანია, A — $1 ელემენტიანი. რამდენი ელემენტია A-ს დამატებაში?", "|A|=$1, |B|=$2, A და B არ თანაიკვეთება. |A∪B|=?", "🎖️ წოდება", "🌱 ახალბედა", "📗 მოსწავლე", "📘 შეგირდი", "📙 ხელოსანი", "🏅 ოსტატი", "🥈 ექსპერტი", "🥇 დიდოსტატი", "👑 რიცხვების მონადირის ლეგენდა", "🗓️ განსაკუთრებული დღეები", "⚽ გუნდის ფერები", "ახალბედა", "მოსწავლე", "შეგირდი", "ხელოსანი", "ოსტატი", "ექსპერტი", "დიდოსტატი", "რიცხვების მონადირის ლეგენდა", " (ახლა)", "$1+ სწორი პასუხი", "სულ $1 სწორი პასუხი", "შემდეგი: $1 $2 — დარჩა $3 სწორი პასუხი", "🏆 უმაღლეს წოდებაზე ხარ!", "🎨 თემის არჩევა", "მუქი/ღია რეჟიმი ცალკე პარამეტრია — აქ მხოლოდ იერსახე და ფერი აირჩევა.", "📅 ავტომატური (დღევანდელი თარიღით)", "⬛ არა (თემა გამორთულია)", "☰ მენიუ", "რიცხვების მონადირე · Beta 1", "მთავარი მენიუ (თამაშის არჩევა)", "⚙️ პარამეტრები", "ხმა", "ხმის პაკეტი", "გრაფიკა", "ღამე / დღე", "თემა", "👤 მე", "პროფილი", "მიღწევები", "სუსტი მხარე", "ყოველდღიური ჯილდო", "თამაშის შესახებ და ლიცენზია", "ℹ️ თამაშის შესახებ და ლიცენზია", "ყველა უფლება დაცულია.", "🎯 რიცხვების მონადირე დამოუკიდებელი საგანმანათლებლო თამაშია. კითხვებს პროგრამა ქმნის; გამოცდების სახელები (მაგ. TYT/AYT) მხოლოდ თემის დონეს აღნიშნავს და ოფიციალურ ორგანიზაციებთან კავშირი არ აქვს.", "🎨 ყველა ნახატი, ხატულა და თემა Catanadev-ის შექმნილია. 🔊 ხმები და მუსიკა პროგრამულად იქმნება (ჩანაწერების გარეშე).", "🔒 პირადი მონაცემები არ გროვდება; პროგრესი მხოლოდ ამ მოწყობილობაზე ინახება.", "📜 ღია ლიცენზიის რესურსები: შრიფტი Outfit (SIL Open Font License 1.1, Google Fonts); დროშები თამაშში დახატული მარტივი ხატულებია.", "უნებართვოდ კოპირება, გაყიდვა და გავრცელება აკრძალულია.", "პასუხი...", "შენი ვარაუდი..."]};
+function dil(){try{return (typeof currentLang!=='undefined'&&TL[currentLang])?currentLang:null;}catch(e){return null;}}
+function cevir(t,d){if(!t||!/[A-Za-zÇĞİÖŞÜçğıöşü]/.test(t))return t;var lead=t.match(/^\s*/)[0],trail=t.match(/\s*$/)[0],c=t.trim(),o=c,T=TL[d];for(var i=0;i<RX.length;i++){RX[i].lastIndex=0;c=c.replace(RX[i],T[i]);}return c===o?t:lead+c+trail;}
+var calisiyor=false;
+function tara(kok){var d=dil();if(!d||calisiyor)return;calisiyor=true;try{var tw=document.createTreeWalker(kok||document.body,NodeFilter.SHOW_TEXT,null),n;while((n=tw.nextNode())){var p=n.parentNode;if(p&&(p.nodeName==='SCRIPT'||p.nodeName==='STYLE'))continue;var y=cevir(n.nodeValue,d);if(y!==n.nodeValue)n.nodeValue=y;}
+ document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(function(i){var y=cevir(i.placeholder,d);if(y!==i.placeholder)i.placeholder=y;});}catch(e){}calisiyor=false;}
+var bek=null;var mo=new MutationObserver(function(){if(!dil()||calisiyor||bek)return;bek=setTimeout(function(){bek=null;tara(document.body);},0);});
+function bas(){mo.observe(document.body,{childList:true,subtree:true,characterData:true});tara(document.body);}
+if(document.body)bas();else document.addEventListener('DOMContentLoaded',bas);
+window.ceviri3Tara=function(){tara(document.body);};
+})();
+</script>
+
 <script id="kisModul">window.KIS_OYUN="sayiavcisi";
 /* ❄️ KIŞ TEMASI + ☃️ KAR TOPU ATMACA (Catanadev ortak modül) */
 (function(){
@@ -11765,6 +11979,95 @@ window.hkCeviriTara=function(){if(aktif())tara(document.body);};
     degistir:function(){if(cv){this.kapat();return false;}this.ac();return true;},karTopu:oyun};
   function basla(){if(acikMi())karBaslat();}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',basla);else basla();
+})();
+</script>
+<script id="saEkstra">
+/* 🎄 Yılbaşı geri sayımı + 📅 Günlük Meydan Okuma + 📒 Hata Defteri — Sayı Avcısı */
+(function(){
+var DIL=function(){try{return currentLang||'tr';}catch(e){return 'tr';}};
+var M={
+ tr:{yb:'🎄 Yeni Yıla',gun:'gün',saat:'sa',dk:'dk',mutlu:'🎉 Mutlu Yıllar!',gm:'Günlük Meydan Okuma',gmA:'Herkese bugün aynı 10 soru',hd:'Hata Defteri',hdA:'Yanlış yaptığın sorular',bas:'Başla',soru:'Soru',cevap:'Cevap',gonder:'Cevapla',dogru:'✅ Doğru!',yanlis:'❌ Yanlış! Cevap:',bitti:'Bitti!',sonuc:'Sonuç',paylas:'📤 Paylaş',kapat:'Kapat',yapildi:'Bugünkü meydan okumayı yaptın',yarin:'Yarın yeni sorular gelir.',seri:'Seri',bos:'Henüz hata yok — harika!',tekrar:'🔁 Tekrar Çöz',temizle:'🗑️ Temizle',kalan:'soru',ozel:'🎯 Ekstra'},
+ ru:{yb:'🎄 До Нового года',gun:'дн',saat:'ч',dk:'мин',mutlu:'🎉 С Новым годом!',gm:'Ежедневный вызов',gmA:'Всем сегодня одни и те же 10 вопросов',hd:'Тетрадь ошибок',hdA:'Вопросы, где ты ошибся',bas:'Начать',soru:'Вопрос',cevap:'Ответ',gonder:'Ответить',dogru:'✅ Верно!',yanlis:'❌ Неверно! Ответ:',bitti:'Готово!',sonuc:'Результат',paylas:'📤 Поделиться',kapat:'Закрыть',yapildi:'Сегодняшний вызов пройден',yarin:'Завтра будут новые вопросы.',seri:'Серия',bos:'Ошибок пока нет — отлично!',tekrar:'🔁 Решить снова',temizle:'🗑️ Очистить',kalan:'вопр.',ozel:'🎯 Дополнительно'},
+ uk:{yb:'🎄 До Нового року',gun:'дн',saat:'год',dk:'хв',mutlu:'🎉 З Новим роком!',gm:'Щоденний виклик',gmA:'Усім сьогодні ті самі 10 питань',hd:'Зошит помилок',hdA:'Питання, де ти помилився',bas:'Почати',soru:'Питання',cevap:'Відповідь',gonder:'Відповісти',dogru:'✅ Правильно!',yanlis:'❌ Неправильно! Відповідь:',bitti:'Готово!',sonuc:'Результат',paylas:'📤 Поділитися',kapat:'Закрити',yapildi:'Сьогоднішній виклик пройдено',yarin:'Завтра будуть нові питання.',seri:'Серія',bos:'Помилок поки немає — чудово!',tekrar:'🔁 Розв’язати знову',temizle:'🗑️ Очистити',kalan:'пит.',ozel:'🎯 Додатково'},
+ ka:{yb:'🎄 ახალ წლამდე',gun:'დღე',saat:'სთ',dk:'წთ',mutlu:'🎉 გილოცავ ახალ წელს!',gm:'ყოველდღიური გამოწვევა',gmA:'დღეს ყველას ერთი და იგივე 10 კითხვა',hd:'შეცდომების რვეული',hdA:'კითხვები, სადაც შეცდი',bas:'დაწყება',soru:'კითხვა',cevap:'პასუხი',gonder:'პასუხი',dogru:'✅ სწორია!',yanlis:'❌ არასწორია! პასუხი:',bitti:'დასრულდა!',sonuc:'შედეგი',paylas:'📤 გაზიარება',kapat:'დახურვა',yapildi:'დღევანდელი გამოწვევა შესრულებულია',yarin:'ხვალ ახალი კითხვები იქნება.',seri:'სერია',bos:'შეცდომები ჯერ არ არის — შესანიშნავია!',tekrar:'🔁 თავიდან ამოხსნა',temizle:'🗑️ გასუფთავება',kalan:'კითხვა',ozel:'🎯 დამატებით'},
+ hk:{yb:'🎄 距離新年',gun:'日',saat:'小時',dk:'分',mutlu:'🎉 新年快樂！',gm:'每日挑戰',gmA:'今日人人都係同樣 10 條題目',hd:'錯題簿',hdA:'你答錯嘅題目',bas:'開始',soru:'題目',cevap:'答案',gonder:'作答',dogru:'✅ 啱！',yanlis:'❌ 錯！答案：',bitti:'完成！',sonuc:'結果',paylas:'📤 分享',kapat:'關閉',yapildi:'你已完成今日挑戰',yarin:'聽日會有新題目。',seri:'連續',bos:'暫時冇錯題 — 好叻！',tekrar:'🔁 再做一次',temizle:'🗑️ 清除',kalan:'題',ozel:'🎯 額外'}
+};
+var T=function(k){var d=M[DIL()]||M.tr;return d[k]||M.tr[k];};
+var LS=function(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}};
+/* --- stil --- */
+var st=document.createElement('style');st.textContent=
+'#saYB{position:fixed;left:50%;transform:translateX(-50%);top:8px;z-index:9990;background:linear-gradient(135deg,#0b3d2e,#1a6b4a);color:#fff;border:2px solid #f5d76e;border-radius:999px;padding:5px 14px;font:600 13px Outfit,sans-serif;box-shadow:0 3px 12px rgba(0,0,0,.4);white-space:nowrap;pointer-events:none}'+
+'#saGirland{position:fixed;left:0;right:0;top:0;height:14px;z-index:9989;pointer-events:none;display:flex;justify-content:space-around}#saGirland i{width:9px;height:12px;border-radius:50% 50% 45% 45%;margin-top:2px;animation:saIs 1.6s infinite}'+
+'@keyframes saIs{0%,100%{opacity:.35}50%{opacity:1}}'+
+'.saEP{position:fixed;inset:0;z-index:10050;background:rgba(5,8,20,.78);display:flex;align-items:center;justify-content:center;padding:14px}.saEP .k{background:#16213e;color:#f3ece6;border:2px solid #ff8a3d;border-radius:16px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:18px;font-family:Outfit,sans-serif}'+
+'.saEP h2{margin:0 0 6px;font-size:22px}.saEP .a{opacity:.75;font-size:14px;margin-bottom:12px}.saEP .q{font-size:24px;font-weight:700;margin:14px 0;text-align:center}.saEP input{width:100%;box-sizing:border-box;font-size:22px;padding:10px;border-radius:10px;border:2px solid #ff8a3d;background:#0f1730;color:#fff;text-align:center}'+
+'.saEP button{margin:6px 4px 0 0;padding:10px 16px;border-radius:10px;border:0;background:#ff8a3d;color:#1a1a1a;font:700 15px Outfit,sans-serif;cursor:pointer}.saEP button.g{background:#2a3558;color:#fff}.saEP .fb{min-height:24px;text-align:center;font-weight:700;margin-top:8px}.saEP .bar{height:8px;background:#2a3558;border-radius:6px;overflow:hidden;margin-top:6px}.saEP .bar b{display:block;height:100%;background:#ff8a3d}'+
+'.saEP .hd{border:1px solid #2a3558;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:15px}.saEP .hd small{opacity:.7}';
+document.head.appendChild(st);
+/* --- 🎄 yılbaşı geri sayımı + girland (20 Ara – 7 Oca) --- */
+function ybAktif(){var d=new Date(),m=d.getMonth()+1,g=d.getDate();var man='auto';try{man=localStorage.getItem('sa_tema_manuel')||'auto';}catch(e){}if(man==='tema-yilbasi')return true;if(man!=='auto')return false;return (m===12&&g>=20)||(m===1&&g<=7);}
+function ybCiz(){var e=document.getElementById('saYB'),gl=document.getElementById('saGirland');if(!ybAktif()){if(e)e.remove();if(gl)gl.remove();return;}
+ if(!gl){gl=document.createElement('div');gl.id='saGirland';var R=['#ff4d4d','#ffd23f','#4dd9ff','#7dff7a','#ff7ae0'];for(var i=0;i<22;i++){var x=document.createElement('i');x.style.background=R[i%5];x.style.animationDelay=(i%5)*.3+'s';gl.appendChild(x);}document.body.appendChild(gl);}
+ if(!e){e=document.createElement('div');e.id='saYB';document.body.appendChild(e);}
+ var n=new Date(),h=new Date(n.getMonth()===0?n.getFullYear():n.getFullYear()+1,0,1),f=h-n;
+ if(n.getMonth()===0){e.textContent=T('mutlu')+' '+n.getFullYear();return;}
+ var g=Math.floor(f/864e5),s=Math.floor(f%864e5/36e5),dk=Math.floor(f%36e5/6e4);e.textContent=T('yb')+': '+g+' '+T('gun')+' '+s+' '+T('saat')+' '+dk+' '+T('dk');}
+setInterval(ybCiz,30000);setTimeout(ybCiz,800);document.addEventListener('click',function(){setTimeout(ybCiz,50);},true);
+/* --- tohumlu rastgele + soru üretici (dile bağımsız sayısal sorular) --- */
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
+function gcd(a,b){return b?gcd(b,a%b):a;}
+function soruUret(r){var R=function(a,b){return a+Math.floor(r()*(b-a+1));};var t=Math.floor(r()*8);
+ if(t===0){var a=R(12,99),b=R(12,99);return {q:a+' + '+b+' = ?',c:a+b};}
+ if(t===1){var a=R(40,150),b=R(5,39);return {q:a+' − '+b+' = ?',c:a-b};}
+ if(t===2){var a=R(3,15),b=R(3,15);return {q:a+' × '+b+' = ?',c:a*b};}
+ if(t===3){var b=R(3,12),c=R(3,15);return {q:(b*c)+' ÷ '+b+' = ?',c:c};}
+ if(t===4){var p=[10,20,25,50][R(0,3)],n=R(2,20)*20;return {q:'%'+p+' × '+n+' = ?',c:n*p/100};}
+ if(t===5){var a=R(2,9)*R(2,6),b=R(2,9)*R(2,6);return {q:'EBOB('+a+', '+b+') = ?',c:gcd(a,b)};}
+ if(t===6){var x=R(2,15),k=R(2,9),m=R(1,30);return {q:k+'x + '+m+' = '+(k*x+m)+'   x = ?',c:x};}
+ var a=R(2,12);return {q:a+'² = ?',c:a*a};}
+function bugunKey(){var d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();}
+/* --- 📒 hata defteri: oyun içindeki yanlışları yakala --- */
+function hdEkle(q,c){if(!q||c===undefined||c===null||c==='')return;var L=LS('sa_hata_defteri')||[];q=String(q).replace(/\s+/g,' ').trim().slice(0,220);if(L.some(function(x){return x.q===q;}))return;L.unshift({q:q,c:String(c).trim(),t:Date.now()});LS('sa_hata_defteri',L.slice(0,60));}
+window.saHataEkle=hdEkle;
+function gorunurSoru(){var c=[].slice.call(document.querySelectorAll('[id$="Question"],[id$="question"]')).filter(function(e){return e.offsetParent!==null&&e.textContent.trim();});return c.length?c[0].textContent:'';}
+var sonSoru='';setInterval(function(){var q=gorunurSoru();if(q)sonSoru=q;},400);
+var mo=new MutationObserver(function(ms){ms.forEach(function(m){var t=(m.target&&m.target.textContent)||'';var x=t.match(/(?:❌|Canın bitti!|⌛|Süre doldu!)[^\n]*?(?:Doğru cevap|Cevap|Ответ|Правильный ответ|Відповідь|Правильна відповідь|პასუხი|სწორი პასუხი|答案|正確答案)\s*[:：]\s*([^\s<·|]+)/);if(x&&sonSoru)hdEkle(sonSoru,x[1]);});});
+function moBas(){mo.observe(document.body,{childList:true,subtree:true,characterData:true});}
+if(document.body)moBas();else document.addEventListener('DOMContentLoaded',moBas);
+/* --- panel --- */
+function panel(h){var o=document.querySelector('.saEP');if(o)o.remove();var d=document.createElement('div');d.className='saEP';d.innerHTML='<div class="k">'+h+'</div>';d.addEventListener('click',function(e){if(e.target===d)d.remove();});document.body.appendChild(d);return d;}
+function kapatBtn(){return '<button class="g" onclick="this.closest(\'.saEP\').remove()">'+T('kapat')+'</button>';}
+function quiz(baslik,sorular,bitince,hdMod){var i=0,dg=0,cv=[];
+ function ciz(){if(i>=sorular.length){bitince(dg,sorular.length,cv);return;}var s=sorular[i];
+  var p=panel('<h2>'+baslik+'</h2><div class="a">'+T('soru')+' '+(i+1)+'/'+sorular.length+'</div><div class="bar"><b style="width:'+(i/sorular.length*100)+'%"></b></div><div class="q">'+s.q.replace(/</g,'&lt;')+'</div><input id="saEPin" inputmode="decimal" autocomplete="off" placeholder="'+T('cevap')+'"><div class="fb" id="saEPfb"></div><button id="saEPok">'+T('gonder')+'</button>'+kapatBtn());
+  var inp=p.querySelector('#saEPin');setTimeout(function(){inp.focus();},50);var gitti=false;
+  function gonder(){if(gitti)return;var v=inp.value.trim().replace(',','.');if(!v)return;gitti=true;var ok=(String(v)===String(s.c)||(!isNaN(+v)&&!isNaN(+s.c)&&Math.abs(+v-+s.c)<1e-9));
+   var fb=p.querySelector('#saEPfb');fb.textContent=ok?T('dogru'):T('yanlis')+' '+s.c;fb.style.color=ok?'#7dff7a':'#ff6b6b';if(ok)dg++;else if(!hdMod)hdEkle(s.q,s.c);cv.push(ok);
+   try{playSound&&playSound(ok?'win':'wrong');}catch(e){}setTimeout(function(){i++;ciz();},ok?650:1300);}
+  p.querySelector('#saEPok').onclick=gonder;inp.addEventListener('keydown',function(e){if(e.key==='Enter')gonder();});}
+ ciz();}
+/* 📅 günlük meydan okuma */
+window.saGunlukMeydan=function(){var k=bugunKey(),kay=LS('sa_gm')||{};
+ if(kay.gun===k){var d=panel('<h2>📅 '+T('gm')+'</h2><div class="a">'+T('yapildi')+'</div><div class="q">'+kay.skor+'/10 '+kay.emo+'</div><div class="a">🔥 '+T('seri')+': '+(kay.seri||1)+'<br>'+T('yarin')+'</div><button onclick="saGMPaylas()">'+T('paylas')+'</button>'+kapatBtn());return;}
+ var r=rng(k*7919),S=[];for(var i=0;i<10;i++)S.push(soruUret(r));
+ quiz('📅 '+T('gm'),S,function(dg,n,cv){var dun=(function(){var d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();})();
+  var seri=(kay.gun===dun?(kay.seri||1)+1:1),emo=cv.map(function(x){return x?'🟩':'🟥';}).join('');LS('sa_gm',{gun:k,skor:dg,emo:emo,seri:seri});
+  try{var b=LS('sa_basarim_stat')||{};b.dogru=(b.dogru||0)+dg;LS('sa_basarim_stat',b);}catch(e){}
+  panel('<h2>📅 '+T('bitti')+'</h2><div class="q">'+dg+'/10</div><div class="q" style="font-size:20px;letter-spacing:2px">'+emo+'</div><div class="a">🔥 '+T('seri')+': '+seri+'</div><button onclick="saGMPaylas()">'+T('paylas')+'</button>'+kapatBtn());});};
+window.saGMPaylas=function(){var k=LS('sa_gm');if(!k)return;var d=String(k.gun);var txt='🎯 Sayı Avcısı — '+T('gm')+' '+d.slice(6)+'.'+d.slice(4,6)+'.'+d.slice(0,4)+'\n'+k.skor+'/10  🔥'+(k.seri||1)+'\n'+k.emo+'\nfurher92.github.io/SayiAvcisi';
+ try{if(navigator.share){navigator.share({text:txt});return;}}catch(e){}try{navigator.clipboard.writeText(txt);}catch(e){}alert(txt);};
+/* 📒 hata defteri */
+window.saHataDefteri=function(){var L=LS('sa_hata_defteri')||[];
+ if(!L.length){panel('<h2>📒 '+T('hd')+'</h2><div class="a">'+T('bos')+'</div>'+kapatBtn());return;}
+ var h=L.slice(0,30).map(function(x){return '<div class="hd">'+x.q.replace(/</g,'&lt;')+'<br><small>'+T('cevap')+': <b>'+String(x.c).replace(/</g,'&lt;')+'</b></small></div>';}).join('');
+ panel('<h2>📒 '+T('hd')+'</h2><div class="a">'+T('hdA')+' · '+L.length+' '+T('kalan')+'</div><button onclick="saHDTekrar()">'+T('tekrar')+'</button><button class="g" onclick="localStorage.removeItem(\'sa_hata_defteri\');saHataDefteri()">'+T('temizle')+'</button>'+h+kapatBtn());};
+window.saHDTekrar=function(){var L=(LS('sa_hata_defteri')||[]).slice(0,10);if(!L.length)return;
+ quiz('📒 '+T('hd'),L.map(function(x){return {q:x.q,c:x.c};}),function(dg,n,cv){var A=LS('sa_hata_defteri')||[];L.forEach(function(x,i){if(cv[i])A=A.filter(function(y){return y.q!==x.q;});});LS('sa_hata_defteri',A);
+  panel('<h2>📒 '+T('bitti')+'</h2><div class="q">'+dg+'/'+n+'</div><div class="a">'+A.length+' '+T('kalan')+'</div><button onclick="saHataDefteri()">📒 '+T('hd')+'</button>'+kapatBtn());},true);};
+/* menüye ekle */
+var esk=window.saMenuAc;if(esk){window.saMenuAc=function(){esk();var m=document.querySelector('.saMenu');if(!m)return;var g=m.querySelector('.grup');if(!g)return;var d=document.createElement('div');
+ d.innerHTML='<div class="grup">'+T('ozel')+'</div><button class="m" onclick="document.querySelectorAll(\'.saMenu\').forEach(function(x){x.remove();});saGunlukMeydan()"><span>📅</span>'+T('gm')+'</button><button class="m" onclick="document.querySelectorAll(\'.saMenu\').forEach(function(x){x.remove();});saHataDefteri()"><span>📒</span>'+T('hd')+'</button>';
+ while(d.firstChild)g.parentNode.insertBefore(d.firstChild,g);};}
 })();
 </script>
 </body></html>
