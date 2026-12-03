@@ -11586,7 +11586,7 @@ window.saTik=function(id){var e=document.getElementById(id);if(e){kapat();e.clic
 window.saMenuAc=function(){var t=function(id,ic,ad){return '<button class="t" onclick="saTik(\''+id+'\')"><span>'+ic+'</span>'+ad+'</button>';};
  var sesA=(typeof soundEnabled!=='undefined'&&!soundEnabled)?'🔇':'🔊';
  ac('<h2>☰ Menü</h2><div class="alt">Sayı Avcısı · Alpha 2</div>'+
- '<button class="m" onclick="goToMainScreen()"><span>🏠</span>Ana Menü (oyun seçimi)</button>'+
+ '<button class="m" onclick="goToMainScreen()"><span>🏠</span>Ana Menü (oyun seçimi)</button>'+'<button class="m" onclick="(function(){var on=KIS.degistir();})()"><span>❄️</span>Kış Teması (aç/kapa)</button>'+'<button class="m" onclick="document.querySelectorAll(\'.saMenu,#saMenuPanel\').forEach(function(x){x.remove();});KIS.karTopu()"><span>☃️</span>Kar Topu Atmaca</button>'+
  '<div class="grup">⚙️ Ayarlar</div><div class="tg">'+t('soundToggleBtn',sesA,'Ses')+t('sesPaketBtn','🎼','Ses Paketi')+t('settingsGfxBtn','⚡','Grafik')+t('temaBtn','🌙','Gece / Gündüz')+t('temaSecBtn','🎨','Tema')+'</div>'+
  '<div class="grup">👤 Ben</div><div class="tg">'+t('profilBtn','👤','Profil')+t('basarimBtn','🏆','Başarımlar')+t('zayifBtn','🎯','Zayıf Nokta')+t('gunlukBtn','🎁','Günlük Ödül')+'</div>'+
  '<button class="m" onclick="saLisans()"><span>ℹ️</span>Hakkında & Lisans</button>'+
@@ -11681,6 +11681,87 @@ var bek=null;var mo=new MutationObserver(function(){if(!aktif()||calisiyor)retur
 function bas(){mo.observe(document.body,{childList:true,subtree:true,characterData:true});if(aktif())tara(document.body);}
 if(document.body)bas();else document.addEventListener('DOMContentLoaded',bas);
 window.hkCeviriTara=function(){if(aktif())tara(document.body);};
+})();
+</script>
+<script id="kisModul">window.KIS_OYUN="sayiavcisi";
+/* ❄️ KIŞ TEMASI + ☃️ KAR TOPU ATMACA (Catanadev ortak modül) */
+(function(){
+  if(window.KIS)return;
+  var LS='cd_kis_tema',LSB='cd_kartopu_rekor_'+(window.KIS_OYUN||'oyun');
+  function oku(k,v){try{var x=localStorage.getItem(k);return x==null?v:x;}catch(e){return v;}}
+  function yaz(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+  var ay=new Date().getMonth();
+  function acikMi(){var m=oku(LS,'oto');return m==='acik'||(m==='oto'&&(ay===11||ay<=1));}
+  // --- kar yağışı katmanı ---
+  var cv,cx,par=[],raf=0;
+  function boyut(){if(!cv)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function karBaslat(){
+    if(cv)return;
+    cv=document.createElement('canvas');cv.id='kisKar';
+    cv.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:2147483000';
+    document.body.appendChild(cv);cx=cv.getContext('2d');boyut();addEventListener('resize',boyut);
+    var n=Math.min(140,Math.round(innerWidth*innerHeight/14000));par=[];
+    for(var i=0;i<n;i++)par.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*2.6,v:.4+Math.random()*1.1,s:Math.random()*6});
+    document.documentElement.classList.add('kis-tema');
+    (function d(){raf=requestAnimationFrame(d);cx.clearRect(0,0,cv.width,cv.height);var _oy=document.getElementById('oyun');if(_oy&&_oy.style.display&&_oy.style.display!=='none')return;cx.fillStyle='rgba(255,255,255,.85)';
+      for(var i=0;i<par.length;i++){var p=par[i];p.y+=p.v;p.s+=.02;p.x+=Math.sin(p.s)*.5;if(p.y>cv.height+4){p.y=-4;p.x=Math.random()*cv.width;}
+        cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.283);cx.fill();}
+      // zeminde birikmiş kar
+      cx.fillStyle='rgba(255,255,255,.9)';cx.beginPath();cx.moveTo(0,cv.height);
+      for(var x=0;x<=cv.width;x+=24)cx.lineTo(x,cv.height-6-Math.sin(x*.05)*3);
+      cx.lineTo(cv.width,cv.height);cx.fill();})();
+  }
+  function karDurdur(){cancelAnimationFrame(raf);if(cv){cv.remove();cv=null;}document.documentElement.classList.remove('kis-tema');}
+  var st=document.createElement('style');
+  st.textContent='.kis-tema body{background-image:linear-gradient(180deg,rgba(150,200,255,.10),rgba(255,255,255,0) 40%)!important}'+
+   '#kisPanel{position:fixed;inset:0;z-index:2147483100;background:rgba(4,12,28,.88);display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif}'+
+   '#kisPanel .k{background:#0d2340;border:2px solid #9fd4ff;border-radius:14px;padding:12px;color:#eaf6ff;text-align:center;max-width:96vw}'+
+   '#kisPanel canvas{display:block;border-radius:10px;touch-action:none;cursor:crosshair;max-width:92vw;height:auto}'+
+   '#kisPanel button{margin:8px 4px 0;padding:8px 16px;border-radius:9px;border:0;font-weight:700;cursor:pointer;background:#4fb3ff;color:#04203a}'+
+   '#kisPanel .ust{display:flex;justify-content:space-between;gap:10px;font-weight:700;margin-bottom:6px}';
+  document.head.appendChild(st);
+  // --- ☃️ kar topu atmaca mini oyunu ---
+  function oyun(){
+    var w=Math.min(720,innerWidth-40),h=Math.round(w*0.6);
+    var P=document.createElement('div');P.id='kisPanel';
+    P.innerHTML='<div class="k"><div class="ust"><span>☃️ KAR TOPU ATMACA</span><span id="kpS">Puan 0</span><span id="kpT">30</span><span>🏆 <b id="kpR">'+oku(LSB,0)+'</b></span></div><canvas width="'+w+'" height="'+h+'"></canvas><div style="font-size:12px;opacity:.8;margin-top:6px">Kardan adamlara ve penguenlere tıkla/dokun · altın hediye kutusu +5 · kediye atma −3</div><button id="kpY">↻ Yeniden</button><button id="kpK">✕ Kapat</button></div>';
+    document.body.appendChild(P);
+    var c=P.querySelector('canvas'),g=c.getContext('2d'),puan=0,sure=30,son=0,H=[],T=[],F=[],bitti=false,id=0,t0=performance.now();
+    var sx=w/2,sy=h-10;
+    function hedefEkle(){var tip=Math.random();var t=tip<.12?'kedi':tip<.22?'hediye':tip<.6?'adam':'peng';
+      var y=h*0.35+Math.random()*h*0.4,dir=Math.random()<.5?1:-1;H.push({t:t,x:dir>0?-30:w+30,y:y,v:dir*(1.2+Math.random()*1.6+puan*.02),r:t==='hediye'?13:18,ol:0});}
+    function ciz(){
+      var gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#123a66');gr.addColorStop(1,'#5f8fc0');g.fillStyle=gr;g.fillRect(0,0,w,h);
+      g.fillStyle='#eaf6ff';g.beginPath();g.moveTo(0,h*.78);for(var x=0;x<=w;x+=20)g.lineTo(x,h*.78-Math.sin(x*.02)*10);g.lineTo(w,h);g.lineTo(0,h);g.fill();
+      g.fillStyle='rgba(255,255,255,.8)';for(var i=0;i<40;i++){var k=(i*97+performance.now()*.03*(1+i%3))%h;g.fillRect((i*53)%w,k,2,2);}
+      H.forEach(function(o){g.save();g.translate(o.x,o.y);if(o.ol)g.globalAlpha=Math.max(0,1-o.ol/15);
+        if(o.t==='adam'){g.fillStyle='#fff';g.beginPath();g.arc(0,8,14,0,6.3);g.arc(0,-10,10,0,6.3);g.fill();g.fillStyle='#111';g.fillRect(-4,-13,2,2);g.fillRect(3,-13,2,2);g.fillStyle='#ff8a1a';g.fillRect(-1,-9,7,2);g.fillStyle='#c8102e';g.fillRect(-9,-2,18,3);g.fillStyle='#222';g.fillRect(-8,-22,16,4);g.fillRect(-5,-30,10,8);}
+        else if(o.t==='peng'){g.fillStyle='#111';g.beginPath();g.ellipse(0,0,12,17,0,0,6.3);g.fill();g.fillStyle='#fff';g.beginPath();g.ellipse(0,3,7,12,0,0,6.3);g.fill();g.fillStyle='#ffb000';g.fillRect(-2,-8,5,3);g.fillRect(-7,15,5,3);g.fillRect(3,15,5,3);}
+        else if(o.t==='hediye'){g.fillStyle='#ffd23f';g.fillRect(-11,-11,22,22);g.fillStyle='#c8102e';g.fillRect(-2,-11,4,22);g.fillRect(-11,-2,22,4);}
+        else{g.fillStyle='#e0a050';g.beginPath();g.arc(0,4,12,0,6.3);g.fill();g.beginPath();g.moveTo(-10,-4);g.lineTo(-7,-14);g.lineTo(-3,-6);g.moveTo(10,-4);g.lineTo(7,-14);g.lineTo(3,-6);g.fill();g.fillStyle='#111';g.fillRect(-5,0,2,2);g.fillRect(4,0,2,2);}
+        g.restore();});
+      T.forEach(function(b){g.fillStyle='#fff';g.beginPath();g.arc(b.x,b.y,5*(1-b.p*.4),0,6.3);g.fill();g.strokeStyle='#9fc9ee';g.stroke();});
+      F.forEach(function(f){g.fillStyle=f.c;g.font='bold 16px system-ui';g.fillText(f.s,f.x,f.y-f.t);});
+      g.fillStyle='#fff';g.beginPath();g.arc(sx,sy,7,0,6.3);g.fill();
+      if(bitti){g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='bold 28px system-ui';g.textAlign='center';g.fillText('Süre bitti! Puan: '+puan,w/2,h/2);g.textAlign='left';}
+    }
+    function adim(now){if(!document.body.contains(P))return;requestAnimationFrame(adim);
+      if(!bitti){sure=Math.max(0,30-Math.floor((now-t0)/1000));P.querySelector('#kpT').textContent='⏱ '+sure;if(sure<=0){bitti=true;if(puan>+oku(LSB,0)){yaz(LSB,puan);P.querySelector('#kpR').textContent=puan;}}
+        if(now-son>Math.max(380,900-puan*12)){son=now;hedefEkle();}}
+      H.forEach(function(o){if(o.ol)o.ol++;else o.x+=o.v;});H=H.filter(function(o){return o.ol<15&&o.x>-60&&o.x<w+60;});
+      T.forEach(function(b){b.p+=0.08;b.x=b.x0+(b.tx-b.x0)*b.p;b.y=b.y0+(b.ty-b.y0)*b.p-Math.sin(b.p*Math.PI)*40;
+        if(b.p>=1){b.bit=1;H.forEach(function(o){if(!o.ol&&Math.hypot(o.x-b.tx,o.y-b.ty)<o.r+8){o.ol=1;var d=o.t==='hediye'?5:o.t==='kedi'?-3:1;puan=Math.max(0,puan+d);F.push({x:o.x,y:o.y,t:0,s:(d>0?'+':'')+d,c:d>0?'#ffd23f':'#ff6b6b'});}});}});
+      T=T.filter(function(b){return !b.bit;});F.forEach(function(f){f.t++;});F=F.filter(function(f){return f.t<30;});
+      P.querySelector('#kpS').textContent='Puan '+puan;ciz();}
+    c.addEventListener('pointerdown',function(e){if(bitti)return;var r=c.getBoundingClientRect(),x=(e.clientX-r.left)*w/r.width,y=(e.clientY-r.top)*h/r.height;T.push({x0:sx,y0:sy,tx:x,ty:y,p:0,x:sx,y:sy});});
+    P.querySelector('#kpK').onclick=function(){P.remove();};
+    P.querySelector('#kpY').onclick=function(){P.remove();oyun();};
+    requestAnimationFrame(adim);
+  }
+  window.KIS={acikMi:acikMi,ac:function(){yaz(LS,'acik');karBaslat();},kapat:function(){yaz(LS,'kapali');karDurdur();},
+    degistir:function(){if(cv){this.kapat();return false;}this.ac();return true;},karTopu:oyun};
+  function basla(){if(acikMi())karBaslat();}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',basla);else basla();
 })();
 </script>
 </body></html>
