@@ -3182,7 +3182,9 @@ function returnToSplash() {
      'islemDiffScreen','islemGameScreen','fonkDiffScreen','fonkGameScreen',
      'sozelDiffScreen','sozelGameScreen','futbolDiffScreen','futbolGameScreen',
      'nlMatchScreen','nlTournamentScreen','nlCountryScreen','scMatchScreen','scTeamScreen','modeScreen'].forEach(id => setDisplay(id,'none'));
-    // Splash'i yeniden oluştur
+    // Sayfayı yeniden yüklemeden (1 MB, yavaş) doğrudan ana menüye (oyun seçimi) dön
+    try{ document.querySelectorAll('[id$="GameScreen"],[id$="DiffScreen"]').forEach(e=>{e.style.display='none';}); }catch(e){}
+    if(document.getElementById('categoryScreen')){ setDisplay('categoryScreen','flex'); try{ if(typeof applyCategoryI18n==='function') applyCategoryI18n(); }catch(e){} try{ window.scrollTo(0,0); }catch(e){} if((typeof soundEnabled==='undefined'||soundEnabled) && typeof startMusic==='function') setTimeout(startMusic,200); return; }
     location.reload();
 }
 
