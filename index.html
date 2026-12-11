@@ -12070,4 +12070,36 @@ var esk=window.saMenuAc;if(esk){window.saMenuAc=function(){esk();var m=document.
  while(d.firstChild)g.parentNode.insertBefore(d.firstChild,g);};}
 })();
 </script>
+<script id="saCarpim">
+/* 11 Ara 2026: ✖️ ÇARPIM TABLOSU YARIŞI — 60 sn, tablo seç (2–10 / karışık), en iyi skorlar, doğrular rütbeye sayılır */
+(function(){
+var DIL=function(){try{return currentLang||'tr';}catch(e){return 'tr';}};
+var M={tr:{ad:'Çarpım Tablosu Yarışı',a:'60 saniyede kaç tane? Bir tablo seç ya da karışık oyna.',kar:'Karışık',en:'En iyi',sure:'Süre',bitti:'Süre bitti!',dogru:'doğru',yanlis:'yanlış',tekrar:'🔄 Tekrar',geri:'↩ Tablolar',kap:'Kapat',yeni:'🏆 Yeni rekor!'},
+ ru:{ad:'Гонка таблицы умножения',a:'Сколько успеешь за 60 секунд? Выбери таблицу или играй вперемешку.',kar:'Вперемешку',en:'Рекорд',sure:'Время',bitti:'Время вышло!',dogru:'верно',yanlis:'неверно',tekrar:'🔄 Ещё раз',geri:'↩ Таблицы',kap:'Закрыть',yeni:'🏆 Новый рекорд!'},
+ uk:{ad:'Перегони таблиці множення',a:'Скільки встигнеш за 60 секунд? Обери таблицю або грай вперемішку.',kar:'Вперемішку',en:'Рекорд',sure:'Час',bitti:'Час вийшов!',dogru:'правильно',yanlis:'неправильно',tekrar:'🔄 Ще раз',geri:'↩ Таблиці',kap:'Закрити',yeni:'🏆 Новий рекорд!'},
+ ka:{ad:'გამრავლების ტაბულის რბოლა',a:'რამდენს მოასწრებ 60 წამში? აირჩიე ტაბულა ან ითამაშე შერეულად.',kar:'შერეული',en:'რეკორდი',sure:'დრო',bitti:'დრო ამოიწურა!',dogru:'სწორი',yanlis:'არასწორი',tekrar:'🔄 თავიდან',geri:'↩ ტაბულები',kap:'დახურვა',yeni:'🏆 ახალი რეკორდი!'},
+ hk:{ad:'乘數表競賽',a:'60 秒內答到幾多題？揀一個乘數表或者混合玩。',kar:'混合',en:'最佳',sure:'時間',bitti:'時間到！',dogru:'啱',yanlis:'錯',tekrar:'🔄 再玩',geri:'↩ 乘數表',kap:'關閉',yeni:'🏆 新紀錄！'}};
+var T=function(k){return (M[DIL()]||M.tr)[k]||M.tr[k];};
+var LS=function(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}};
+var tm=null,ses=function(t){try{playSound(t);}catch(e){}};
+function kutu(h){var o=document.getElementById('saCT');if(!o){o=document.createElement('div');o.id='saCT';o.style.cssText='position:fixed;inset:0;z-index:100050;background:rgba(10,6,2,.86);display:flex;align-items:center;justify-content:center;padding:12px;font-family:inherit';document.body.appendChild(o);}
+ o.innerHTML='<div style="background:#1d1208;color:#fff3e0;border:2px solid #ff8c1a;border-radius:18px;max-width:520px;width:100%;max-height:92vh;overflow:auto;padding:18px;text-align:center;box-shadow:0 0 30px #ff8c1a55">'+h+'</div>';return o;}
+var BT='margin:5px;padding:11px 14px;border-radius:12px;border:0;font-weight:800;font-size:16px;cursor:pointer;';
+window.saCarpim=function(){clearInterval(tm);var E=LS('sa_carpim')||{};
+ kutu('<h2 style="margin:0 0 6px">✖️ '+T('ad')+'</h2><div style="opacity:.8;margin-bottom:12px">'+T('a')+'</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">'+[2,3,4,5,6,7,8,9,10,0].map(function(n){return '<button onclick="saCarpimBasla('+n+')" style="'+BT+'margin:0;background:'+(n?'#ff8c1a':'#e0407a')+';color:#1d1208'+(n?'':';grid-column:span 3;color:#fff')+'">'+(n?n+' ×':'🎲 '+T('kar'))+'<br><small style="font-weight:600;opacity:.8">'+T('en')+': '+(E[n]||0)+'</small></button>';}).join('')+'</div><button onclick="saCarpimKapat()" style="'+BT+'background:#3a2a1a;color:#fff;margin-top:12px">'+T('kap')+'</button>');};
+window.saCarpimKapat=function(){clearInterval(tm);var o=document.getElementById('saCT');if(o)o.remove();};
+window.saCarpimBasla=function(n){clearInterval(tm);var dg=0,yn=0,bit=Date.now()+60000,q;
+ function yeni(){var a=n||2+Math.floor(Math.random()*9),b=1+Math.floor(Math.random()*10);q={a:a,b:b,c:a*b};}
+ function ciz(m){var k=Math.max(0,Math.ceil((bit-Date.now())/1000));var o=kutu('<div style="display:flex;justify-content:space-between;font-weight:700"><span>✖️ '+(n?n+' ×':T('kar'))+'</span><span id="saCTs" style="color:'+(k<=10?'#ff5a5a':'#ffd23f')+'">⏱ '+k+'</span></div><div style="height:8px;background:#3a2a1a;border-radius:6px;overflow:hidden;margin:8px 0"><div id="saCTb" style="height:100%;width:'+(k/60*100)+'%;background:#ff8c1a"></div></div><div style="font-size:44px;font-weight:900;margin:14px 0">'+q.a+' × '+q.b+' = ?</div><input id="saCTi" inputmode="numeric" autocomplete="off" style="width:60%;font-size:30px;padding:10px;border-radius:12px;border:2px solid #ff8c1a;background:#0f0904;color:#fff;text-align:center"><div style="margin-top:10px;font-weight:700">✅ '+dg+' · ❌ '+yn+'</div><div style="min-height:22px;margin-top:6px;opacity:.85">'+(m||'')+'</div>');
+  var i=o.querySelector('#saCTi');setTimeout(function(){i.focus();},30);
+  i.oninput=function(){var v=i.value.trim();if(!v)return;if(+v===q.c){dg++;ses('win');yeni();ciz('✔');}else if(v.length>=String(q.c).length){yn++;ses('wrong');var c=q.c;yeni();ciz('✘ '+c);}};}
+ yeni();ciz();
+ tm=setInterval(function(){var k=Math.max(0,Math.ceil((bit-Date.now())/1000)),s=document.getElementById('saCTs'),b=document.getElementById('saCTb');if(s){s.textContent='⏱ '+k;s.style.color=k<=10?'#ff5a5a':'#ffd23f';}if(b)b.style.width=(k/60*100)+'%';
+  if(k<=0){clearInterval(tm);var E=LS('sa_carpim')||{},rek=dg>(E[n]||0);if(rek){E[n]=dg;LS('sa_carpim',E);}
+   try{var B=LS('sa_basarim_stat')||{};B.dogru=(B.dogru||0)+dg;LS('sa_basarim_stat',B);}catch(e){}ses(rek?'win':'gameover');
+   kutu('<h2 style="margin:0">⏰ '+T('bitti')+'</h2><div style="font-size:52px;font-weight:900;color:#ffd23f;margin:10px 0">'+dg+'</div><div>✅ '+dg+' '+T('dogru')+' · ❌ '+yn+' '+T('yanlis')+'</div>'+(rek?'<div style="font-size:20px;font-weight:800;color:#39ff6a;margin-top:8px">'+T('yeni')+'</div>':'<div style="opacity:.75;margin-top:6px">'+T('en')+': '+(E[n]||0)+'</div>')+'<div style="margin-top:12px"><button onclick="saCarpimBasla('+n+')" style="'+BT+'background:#ff8c1a;color:#1d1208">'+T('tekrar')+'</button><button onclick="saCarpim()" style="'+BT+'background:#3a2a1a;color:#fff">'+T('geri')+'</button><button onclick="saCarpimKapat()" style="'+BT+'background:#3a2a1a;color:#fff">'+T('kap')+'</button></div>');}},250);};
+var esk=window.saMenuAc;if(esk){window.saMenuAc=function(){esk();var m=document.querySelector('.saMenu');if(!m)return;var g=m.querySelector('.grup');if(!g)return;var d=document.createElement('div');
+ d.innerHTML='<button class="m" onclick="document.querySelectorAll(\'.saMenu\').forEach(function(x){x.remove();});saCarpim()"><span>✖️</span>'+T('ad')+'</button>';while(d.firstChild)g.parentNode.insertBefore(d.firstChild,g);};}
+})();
+</script>
 </body></html>
