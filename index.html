@@ -12103,4 +12103,5 @@ var esk=window.saMenuAc;if(esk){window.saMenuAc=function(){esk();var m=document.
  d.innerHTML='<button class="m" onclick="document.querySelectorAll(\'.saMenu\').forEach(function(x){x.remove();});saCarpim()"><span>✖️</span>'+T('ad')+'</button>';while(d.firstChild)g.parentNode.insertBefore(d.firstChild,g);};}
 })();
 </script>
+<script>/* 11 Ara: dil değişince atasözü de değişsin (TR seçilince Çince kalıyordu) */(function(){var o=window.setLang;if(typeof o!=='function')return;window.setLang=function(l){var r=o.apply(this,arguments);try{window._atasozGuncelle&&window._atasozGuncelle(l);}catch(e){}return r;};try{setLang=window.setLang;}catch(e){}})();document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[id^=splashLang],[id^=lang]');if(!b)return;setTimeout(function(){try{window._atasozGuncelle&&window._atasozGuncelle(currentLang);}catch(x){}},50);},true);</script>
 </body></html>
