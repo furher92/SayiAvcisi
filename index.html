@@ -571,6 +571,7 @@
 <!-- ══════════ 🎬 BETA 1 BAŞLANGIÇ TRAILER'I ══════════ -->
 <!-- Tanıtım (intro) animasyonu kaldırıldı — 13 Eki 2026 -->
 
+<script>window.MT=function(s){var L={"Menü": ["Menü", "Меню", "Меню", "მენიუ", "選單"], "Ana Menü (oyun seçimi)": ["Ana Menü (oyun seçimi)", "Главное меню (выбор игры)", "Головне меню (вибір гри)", "მთავარი მენიუ (თამაშის არჩევა)", "主選單（揀遊戲）"], "Kış Teması (aç/kapa)": ["Kış Teması (aç/kapa)", "Зимняя тема (вкл/выкл)", "Зимова тема (увімк/вимк)", "ზამთრის თემა (ჩართ./გამორთ.)", "冬季主題（開／關）"], "Kar Topu Atmaca": ["Kar Topu Atmaca", "Снежки", "Сніжки", "თოვლის გუნდები", "擲雪球"], "⚙️ Ayarlar": ["⚙️ Ayarlar", "⚙️ Настройки", "⚙️ Налаштування", "⚙️ პარამეტრები", "⚙️ 設定"], "Ses": ["Ses", "Звук", "Звук", "ხმა", "聲音"], "Ses Paketi": ["Ses Paketi", "Звуковой пакет", "Звуковий пакет", "ხმის პაკეტი", "音效包"], "Grafik": ["Grafik", "Графика", "Графіка", "გრაფიკა", "畫質"], "Gece / Gündüz": ["Gece / Gündüz", "Ночь / День", "Ніч / День", "ღამე / დღე", "夜間／日間"], "Tema": ["Tema", "Тема", "Тема", "თემა", "主題"], "👤 Ben": ["👤 Ben", "👤 Я", "👤 Я", "👤 მე", "👤 我"], "Profil": ["Profil", "Профиль", "Профіль", "პროფილი", "個人檔案"], "Başarımlar": ["Başarımlar", "Достижения", "Досягнення", "მიღწევები", "成就"], "Zayıf Nokta": ["Zayıf Nokta", "Слабые места", "Слабкі місця", "სუსტი წერტილი", "弱點"], "Günlük Ödül": ["Günlük Ödül", "Ежедневная награда", "Щоденна нагорода", "დღიური ჯილდო", "每日獎勵"], "Hakkında & Lisans": ["Hakkında & Lisans", "О программе и лицензия", "Про програму та ліцензія", "შესახებ და ლიცენზია", "關於與授權"], "Kapat": ["Kapat", "Закрыть", "Закрити", "დახურვა", "關閉"], "KT": ["KAR TOPU ATMACA", "СНЕЖКИ", "СНІЖКИ", "თოვლის გუნდები", "擲雪球"], "pu": ["Puan", "Очки", "Очки", "ქულა", "分數"], "yar": ["Kardan adamlara ve penguenlere tıkla/dokun · altın hediye kutusu +5 · kediye atma −3", "Жми на снеговиков и пингвинов · золотой подарок +5 · в кота не бросай −3", "Тисни на сніговиків і пінгвінів · золотий подарунок +5 · у кота не кидай −3", "დააჭირე თოვლის კაცებს და პინგვინებს · ოქროს საჩუქარი +5 · კატას ნუ ესვრი −3", "撳雪人同企鵝 · 金色禮物盒 +5 · 唔好掟隻貓 −3"], "yen": ["↻ Yeniden", "↻ Заново", "↻ Знову", "↻ თავიდან", "↻ 再玩"], "sb": ["Süre bitti! Puan: ", "Время вышло! Очки: ", "Час вийшов! Очки: ", "დრო ამოიწურა! ქულა: ", "時間到！分數："]};var x=L[s];if(!x)return s;var i={tr:0,ru:1,uk:2,ka:3,hk:4}[(function(){try{return currentLang;}catch(e){return 'tr';}})()];return x[i==null?0:i];};</script>
 <script>
 let _audioCtx = null;
 let _trailerMusicStarted = false;
@@ -11590,12 +11591,12 @@ window.saLisans=function(){ac('<h2>ℹ️ Hakkında & Lisans</h2><div class="alt
 window.saTik=function(id){var e=document.getElementById(id);if(e){kapat();e.click();}};
 window.saMenuAc=function(){var t=function(id,ic,ad){return '<button class="t" onclick="saTik(\''+id+'\')"><span>'+ic+'</span>'+ad+'</button>';};
  var sesA=(typeof soundEnabled!=='undefined'&&!soundEnabled)?'🔇':'🔊';
- ac('<h2>☰ Menü</h2><div class="alt">Sayı Avcısı · Beta 1</div>'+
- '<button class="m" onclick="goToMainScreen()"><span>🏠</span>Ana Menü (oyun seçimi)</button>'+'<button class="m" onclick="(function(){var on=KIS.degistir();})()"><span>❄️</span>Kış Teması (aç/kapa)</button>'+'<button class="m" onclick="document.querySelectorAll(\'.saMenu,#saMenuPanel\').forEach(function(x){x.remove();});KIS.karTopu()"><span>☃️</span>Kar Topu Atmaca</button>'+
- '<div class="grup">⚙️ Ayarlar</div><div class="tg">'+t('soundToggleBtn',sesA,'Ses')+t('sesPaketBtn','🎼','Ses Paketi')+t('settingsGfxBtn','⚡','Grafik')+t('temaBtn','🌙','Gece / Gündüz')+t('temaSecBtn','🎨','Tema')+'</div>'+
- '<div class="grup">👤 Ben</div><div class="tg">'+t('profilBtn','👤','Profil')+t('basarimBtn','🏆','Başarımlar')+t('zayifBtn','🎯','Zayıf Nokta')+t('gunlukBtn','🎁','Günlük Ödül')+'</div>'+
- '<button class="m" onclick="saLisans()"><span>ℹ️</span>Hakkında & Lisans</button>'+
- '<button class="m" onclick="this.closest(\'.saMenu\').remove()"><span>✖</span>Kapat</button>');};
+ ac('<h2>☰ '+MT('Menü')+'</h2><div class="alt">Sayı Avcısı · Beta 1</div>'+
+ '<button class="m" onclick="goToMainScreen()"><span>🏠</span>'+MT('Ana Menü (oyun seçimi)')+'</button>'+'<button class="m" onclick="(function(){var on=KIS.degistir();})()"><span>❄️</span>'+MT('Kış Teması (aç/kapa)')+'</button>'+'<button class="m" onclick="document.querySelectorAll(\'.saMenu,#saMenuPanel\').forEach(function(x){x.remove();});KIS.karTopu()"><span>☃️</span>'+MT('Kar Topu Atmaca')+'</button>'+
+ '<div class="grup">'+MT('⚙️ Ayarlar')+'</div><div class="tg">'+t('soundToggleBtn',sesA,MT('Ses'))+t('sesPaketBtn','🎼',MT('Ses Paketi'))+t('settingsGfxBtn','⚡',MT('Grafik'))+t('temaBtn','🌙',MT('Gece / Gündüz'))+t('temaSecBtn','🎨',MT('Tema'))+'</div>'+
+ '<div class="grup">'+MT('👤 Ben')+'</div><div class="tg">'+t('profilBtn','👤',MT('Profil'))+t('basarimBtn','🏆',MT('Başarımlar'))+t('zayifBtn','🎯',MT('Zayıf Nokta'))+t('gunlukBtn','🎁',MT('Günlük Ödül'))+'</div>'+
+ '<button class="m" onclick="saLisans()"><span>ℹ️</span>'+MT('Hakkında & Lisans')+'</button>'+
+ '<button class="m" onclick="this.closest(\'.saMenu\').remove()"><span>✖</span>'+MT('Kapat')+'</button>');};
 var b=document.createElement('button');b.id='saMenuBtn';b.title='Menü';b.textContent='☰';b.onclick=function(){window.saMenuAc();};document.body.appendChild(b);
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(document.querySelector('.saMenu'))kapat();}});
 })();
@@ -11941,7 +11942,7 @@ window.ceviri3Tara=function(){tara(document.body);};
   function oyun(){
     var w=Math.min(720,innerWidth-40),h=Math.round(w*0.6);
     var P=document.createElement('div');P.id='kisPanel';
-    P.innerHTML='<div class="k"><div class="ust"><span>☃️ KAR TOPU ATMACA</span><span id="kpS">Puan 0</span><span id="kpT">30</span><span>🏆 <b id="kpR">'+oku(LSB,0)+'</b></span></div><canvas width="'+w+'" height="'+h+'"></canvas><div style="font-size:12px;opacity:.8;margin-top:6px">Kardan adamlara ve penguenlere tıkla/dokun · altın hediye kutusu +5 · kediye atma −3</div><button id="kpY">↻ Yeniden</button><button id="kpK">✕ Kapat</button></div>';
+    P.innerHTML='<div class="k"><div class="ust"><span>☃️ '+MT('KT')+'</span><span id="kpS">'+MT('pu')+' 0</span><span id="kpT">30</span><span>🏆 <b id="kpR">'+oku(LSB,0)+'</b></span></div><canvas width="'+w+'" height="'+h+'"></canvas><div style="font-size:12px;opacity:.8;margin-top:6px">'+MT('yar')+'</div><button id="kpY">'+MT('yen')+'</button><button id="kpK">✕ '+MT('Kapat')+'</button></div>';
     document.body.appendChild(P);
     var c=P.querySelector('canvas'),g=c.getContext('2d'),puan=0,sure=30,son=0,H=[],T=[],F=[],bitti=false,id=0,t0=performance.now();
     var sx=w/2,sy=h-10;
@@ -11960,7 +11961,7 @@ window.ceviri3Tara=function(){tara(document.body);};
       T.forEach(function(b){g.fillStyle='#fff';g.beginPath();g.arc(b.x,b.y,5*(1-b.p*.4),0,6.3);g.fill();g.strokeStyle='#9fc9ee';g.stroke();});
       F.forEach(function(f){g.fillStyle=f.c;g.font='bold 16px system-ui';g.fillText(f.s,f.x,f.y-f.t);});
       g.fillStyle='#fff';g.beginPath();g.arc(sx,sy,7,0,6.3);g.fill();
-      if(bitti){g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='bold 28px system-ui';g.textAlign='center';g.fillText('Süre bitti! Puan: '+puan,w/2,h/2);g.textAlign='left';}
+      if(bitti){g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='bold 28px system-ui';g.textAlign='center';g.fillText(MT('sb')+puan,w/2,h/2);g.textAlign='left';}
     }
     function adim(now){if(!document.body.contains(P))return;requestAnimationFrame(adim);
       if(!bitti){sure=Math.max(0,30-Math.floor((now-t0)/1000));P.querySelector('#kpT').textContent='⏱ '+sure;if(sure<=0){bitti=true;if(puan>+oku(LSB,0)){yaz(LSB,puan);P.querySelector('#kpR').textContent=puan;}}
@@ -11969,7 +11970,7 @@ window.ceviri3Tara=function(){tara(document.body);};
       T.forEach(function(b){b.p+=0.08;b.x=b.x0+(b.tx-b.x0)*b.p;b.y=b.y0+(b.ty-b.y0)*b.p-Math.sin(b.p*Math.PI)*40;
         if(b.p>=1){b.bit=1;H.forEach(function(o){if(!o.ol&&Math.hypot(o.x-b.tx,o.y-b.ty)<o.r+8){o.ol=1;var d=o.t==='hediye'?5:o.t==='kedi'?-3:1;puan=Math.max(0,puan+d);F.push({x:o.x,y:o.y,t:0,s:(d>0?'+':'')+d,c:d>0?'#ffd23f':'#ff6b6b'});}});}});
       T=T.filter(function(b){return !b.bit;});F.forEach(function(f){f.t++;});F=F.filter(function(f){return f.t<30;});
-      P.querySelector('#kpS').textContent='Puan '+puan;ciz();}
+      P.querySelector('#kpS').textContent=MT('pu')+' '+puan;ciz();}
     c.addEventListener('pointerdown',function(e){if(bitti)return;var r=c.getBoundingClientRect(),x=(e.clientX-r.left)*w/r.width,y=(e.clientY-r.top)*h/r.height;T.push({x0:sx,y0:sy,tx:x,ty:y,p:0,x:sx,y:sy});});
     P.querySelector('#kpK').onclick=function(){P.remove();};
     P.querySelector('#kpY').onclick=function(){P.remove();oyun();};
