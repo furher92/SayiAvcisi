@@ -1,6 +1,6 @@
 // Sayı Avcısı service worker — ÇEVRİMDIŞI MOD: ilk açılışta oyun dosyaları önbelleğe alınır; internet yoksa önbellekten açılır.
 // Sayfa: önce ağ (3 sn zaman aşımı) → yoksa önbellek. Diğer dosyalar ve yazı tipleri: önce önbellek → yoksa ağ (ve kaydet).
-const C='sa-cache-beta1-ct4';
+const C='sa-cache-beta1-ct5';
 const D=["./", "./index.html", "./manifest.json", "./version.json", "./logo.png", "./sayiavcisi_icon_192.png", "./sayiavcisi_icon_512.png", "./sayiavcisi_icon_192_maskable.png", "./sayiavcisi_icon_512_maskable.png"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(D.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
@@ -14,6 +14,6 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;c
    const ag=fetch(r).then(res=>{kaydet(r,res);return temiz(res);});
    // 4 sn içinde ağ gelmezse önbellekten aç; önbellek boşsa ağı beklemeye devam et
    const yarisan=new Promise(ok=>setTimeout(async()=>{const x=await onbellek(r);if(x)ok(x);},4000));
-   try{return await Promise.race([ag,yarisan]);}catch(err){const x=await onbellek(r);if(x)return x;try{return await fetch(r.url,{cache:'reload'});}catch(e2){return new Response('<meta charset=utf-8><body style="background:#111;color:#eee;font-family:sans-serif;padding:24px">İnternet bağlantısı yok ve oyun henüz önbellekte değil.<br>Bağlanıp sayfayı yenile.<br><br><button onclick="location.reload()">Yenile</button></body>',{status:503,headers:{'Content-Type':'text/html; charset=utf-8'}});}}
+   try{return await Promise.race([ag,yarisan]);}catch(err){const x=await onbellek(r);if(x)return x;try{return await fetch(r.url,{cache:'reload'});}catch(e2){return new Response('<meta charset=utf-8><body style="background:#111;color:#eee;font-family:sans-serif;padding:24px">İnternet bağlantısı yok ve oyun henüz önbellekte değil.<br>Bağlantı gelince oyun kendiliğinden açılacak…<script>addEventListener(\'online\',function(){location.reload()});setTimeout(function(){location.reload()},5000)</script></body>',{status:503,headers:{'Content-Type':'text/html; charset=utf-8'}});}}
  })());return;}
  e.respondWith(caches.match(r).then(x=>x||fetch(r).then(res=>kaydet(r,res)).catch(()=>new Response('',{status:504}))));});
