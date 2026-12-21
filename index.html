@@ -12036,4 +12036,29 @@ var esk=window.saMenuAc;if(esk){window.saMenuAc=function(){esk();var m=document.
 })();
 </script>
 <script>/* 11 Ara: dil değişince atasözü de değişsin (TR seçilince Çince kalıyordu) */(function(){var o=window.setLang;if(typeof o!=='function')return;window.setLang=function(l){var r=o.apply(this,arguments);try{window._atasozGuncelle&&window._atasozGuncelle(l);}catch(e){}return r;};try{setLang=window.setLang;}catch(e){}})();document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[id^=splashLang],[id^=lang]');if(!b)return;setTimeout(function(){try{window._atasozGuncelle&&window._atasozGuncelle(currentLang);}catch(x){}},50);},true);</script>
+<style id="saMagaza">#splashTestTxt,.splash-test{display:none!important}</style>
+<script id="saMagazaJS">
+/* Mağaza sürümü: "BETA 1" etiketleri ve "test aşamasında" uyarısı gizlenir */
+(function(){
+  var RE1=/BETA\s*1\s*·\s*/g, RE2=/BETA\s*1/g;
+  function temizle(kok){
+    var w=document.createTreeWalker(kok||document.body,NodeFilter.SHOW_TEXT,null),n,liste=[];
+    while((n=w.nextNode()))if(/BETA\s*1/.test(n.nodeValue))liste.push(n);
+    liste.forEach(function(t){
+      t.nodeValue=t.nodeValue.replace(RE1,'').replace(RE2,'');
+      var el=t.parentElement;
+      if(el&&!el.textContent.trim()&&!el.querySelector('img,canvas,input,button')){if(el.classList.contains('splash-title'))el.textContent='SAYI AVCISI';else el.style.display='none';}
+    });
+  }
+  function bas(){try{temizle(document.body)}catch(e){}}
+  if(document.readyState!=='loading')bas();else document.addEventListener('DOMContentLoaded',bas);
+  try{new MutationObserver(function(kayitlar){
+      for(var i=0;i<kayitlar.length;i++){var k=kayitlar[i];
+        if(k.type==='characterData'){var v=k.target.nodeValue;if(v&&v.indexOf('BETA')>-1)temizle(k.target.parentNode||document.body)}
+        else for(var j=0;j<k.addedNodes.length;j++){var a=k.addedNodes[j];
+          if(a.nodeType===1){if(a.textContent.indexOf('BETA')>-1)temizle(a)}
+          else if(a.nodeType===3&&a.nodeValue.indexOf('BETA')>-1)temizle(a.parentNode)}}
+    }).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}
+})();
+</script>
 </body></html>
