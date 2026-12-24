@@ -1526,30 +1526,17 @@ function setProp(id, prop, val) { const e = el(id); if (e) e[prop] = val; }
 
 
 // ══════════ İSTATİSTİK VERİ SİSTEMİ (LOCALSTORAGE) ══════════
-let gameStats = { totalTime: 0, wins: 0, loses: 0, heartsLost: 0 };
+let gameStats = { totalTime: 0, dogru: 0, wins: 0, loses: 0, heartsLost: 0 };
 if (localStorage.getItem('sayiAvcisiStats')) { gameStats = JSON.parse(localStorage.getItem('sayiAvcisiStats')); }
+['totalTime','dogru','wins','loses','heartsLost'].forEach(k=>{gameStats[k]=+gameStats[k]||0;});
+window.gameStats=gameStats;
 function saveStats() { localStorage.setItem('sayiAvcisiStats', JSON.stringify(gameStats)); }
 let playTimeInterval = null;
-function startTrackingTime() {
-    clearInterval(playTimeInterval);
-    playTimeInterval = setInterval(() => {
-        // Herhangi bir oyun ekranı açıksa süreyi say
-        const activeScreens = ['gameScreen','wc26MatchScreen','confedMatchScreen','friendlyGameScreen','uclGameScreen'];
-        const anyActive = activeScreens.some(id => {
-            const el = document.getElementById(id);
-            return el && el.style.display === 'flex';
-        });
-        if (anyActive) {
-            gameStats.totalTime++;
-            if (gameStats.totalTime % 10 === 0) saveStats(); // her 10sn kaydet
-        }
-    }, 1000);
-}
+function startTrackingTime() {} // süre artık #saIstatistik içinde, bütün modlarda sayılıyor
 function formatPlayTime(seconds) {
-    if (seconds < 60) return seconds + " sn";
-    let mins = Math.floor(seconds / 60);
-    let secs = seconds % 60;
-    return mins + " dk " + secs + " sn";
+    const b = ({tr:['sn','dk'],en:['s','min'],ru:['с','мин'],uk:['с','хв'],ka:['წმ','წთ'],hk:['秒','分']})[currentLang] || ['sn','dk'];
+    if (seconds < 60) return seconds + ' ' + b[0];
+    return Math.floor(seconds / 60) + ' ' + b[1] + ' ' + (seconds % 60) + ' ' + b[0];
 }
 function openStats() {
     const L = LANG[currentLang] || LANG['tr'];
@@ -1561,6 +1548,7 @@ function openStats() {
         m.innerHTML = '<div class="stats-body" onclick="event.stopPropagation()" style="background:linear-gradient(145deg,rgba(20,15,40,0.97),rgba(10,8,25,0.98));border:1px solid rgba(227,10,23,0.3);box-shadow:0 32px 80px rgba(0,0,0,0.85),0 0 40px rgba(227,10,23,0.15);padding:28px 24px;border-radius:24px;max-width:340px;width:88%;text-align:center;color:#f1f0ff;position:relative;z-index:10001;">' +
             '<h2 id="statsTitle" style="font-size:16px;font-weight:800;margin:0 0 20px;letter-spacing:1px;">📊 OYUN İSTATİSTİKLERİ</h2>' +
             '<div class="stat-line"><span id="statTimeLbl">Toplam Oynama Süresi:</span><span id="statTime" class="stat-val" style="font-weight:700;color:#a78bfa;">0 sn</span></div>' +
+            '<div class="stat-line"><span id="statDogruLbl">Doğru Cevaplar:</span><span id="statDogru" class="stat-val" style="font-weight:700;color:#a78bfa;">0</span></div>' +
             '<div class="stat-line"><span id="statWinsLbl">Kazanılan Oyunlar:</span><span id="statWins" class="stat-val" style="font-weight:700;color:#a78bfa;">0</span></div>' +
             '<div class="stat-line"><span id="statLosesLbl">Kaybedilen Oyunlar:</span><span id="statLoses" class="stat-val" style="font-weight:700;color:#a78bfa;">0</span></div>' +
             '<div class="stat-line"><span id="statHeartsLbl">Toplam Can Kaybı:</span><span id="statHearts" class="stat-val" style="font-weight:700;color:#a78bfa;">0</span></div>' +
@@ -1581,6 +1569,8 @@ function openStats() {
     setText('statLosesLbl',  L.statLosesLbl  || 'Kaybedilen Oyunlar:');
     setText('statHeartsLbl', L.statHeartsLbl || 'Toplam Can Kaybı:');
     setText('statTime',  formatPlayTime(gameStats.totalTime));
+    setText('statDogruLbl',  ({tr:'Doğru Cevaplar:',en:'Correct answers:',ru:'Верных ответов:',uk:'Правильних відповідей:',ka:'სწორი პასუხები:',hk:'答啱題數：'})[currentLang]||'Doğru Cevaplar:');
+    setText('statDogru', gameStats.dogru);
     setText('statWins',  gameStats.wins);
     setText('statLoses', gameStats.loses);
     setText('statHearts',gameStats.heartsLost);
@@ -7641,7 +7631,7 @@ function checkGuess() {
         clearInterval(guessTimer);
         setDisplay('guessTimerBox','none');
         setHTML('message', `<span style="color:#00e5aa;">${L.win}</span> ${targetNumber}`);
-        gameStats.wins++;
+        gameStats.wins++; gameStats.dogru++;
         saveStats();
         clearInterval(playTimeInterval);
         playSound('win');
@@ -12101,7 +12091,7 @@ function quiz(baslik,sorular,bitince,hdMod){var i=0,dg=0,cv=[];
   var p=panel('<h2>'+baslik+'</h2><div class="a">'+T('soru')+' '+(i+1)+'/'+sorular.length+'</div><div class="bar"><b style="width:'+(i/sorular.length*100)+'%"></b></div><div class="q">'+s.q.replace(/</g,'&lt;')+'</div><input id="saEPin" inputmode="decimal" autocomplete="off" placeholder="'+T('cevap')+'"><div class="fb" id="saEPfb"></div><button id="saEPok">'+T('gonder')+'</button>'+kapatBtn());
   var inp=p.querySelector('#saEPin');setTimeout(function(){inp.focus();},50);var gitti=false;
   function gonder(){if(gitti)return;var v=inp.value.trim().replace(',','.');if(!v)return;gitti=true;var ok=(String(v)===String(s.c)||(!isNaN(+v)&&!isNaN(+s.c)&&Math.abs(+v-+s.c)<1e-9));
-   var fb=p.querySelector('#saEPfb');fb.textContent=ok?T('dogru'):T('yanlis')+' '+s.c;fb.style.color=ok?'#7dff7a':'#ff6b6b';if(ok)dg++;else if(!hdMod)hdEkle(s.q,s.c);cv.push(ok);
+   var fb=p.querySelector('#saEPfb');fb.textContent=ok?T('dogru'):T('yanlis')+' '+s.c;fb.style.color=ok?'#7dff7a':'#ff6b6b';if(ok){dg++;window.saStatDogru&&saStatDogru();}else if(!hdMod)hdEkle(s.q,s.c);cv.push(ok);
    try{playSound&&playSound(ok?'win':'wrong');}catch(e){}setTimeout(function(){i++;ciz();},ok?650:1300);}
   p.querySelector('#saEPok').onclick=gonder;inp.addEventListener('keydown',function(e){if(e.key==='Enter')gonder();});}
  ciz();}
@@ -12151,7 +12141,7 @@ window.saCarpimBasla=function(n){clearInterval(tm);var dg=0,yn=0,bit=Date.now()+
  function yeni(){var a=n||2+Math.floor(Math.random()*9),b=1+Math.floor(Math.random()*10);q={a:a,b:b,c:a*b};}
  function ciz(m){var k=Math.max(0,Math.ceil((bit-Date.now())/1000));var o=kutu('<div style="display:flex;justify-content:space-between;font-weight:700"><span>✖️ '+(n?n+' ×':T('kar'))+'</span><span id="saCTs" style="color:'+(k<=10?'#ff5a5a':'#ffd23f')+'">⏱ '+k+'</span></div><div style="height:8px;background:#3a2a1a;border-radius:6px;overflow:hidden;margin:8px 0"><div id="saCTb" style="height:100%;width:'+(k/60*100)+'%;background:#ff8c1a"></div></div><div style="font-size:44px;font-weight:900;margin:14px 0">'+q.a+' × '+q.b+' = ?</div><input id="saCTi" inputmode="numeric" autocomplete="off" style="width:60%;font-size:30px;padding:10px;border-radius:12px;border:2px solid #ff8c1a;background:#0f0904;color:#fff;text-align:center"><div style="margin-top:10px;font-weight:700">✅ '+dg+' · ❌ '+yn+'</div><div style="min-height:22px;margin-top:6px;opacity:.85">'+(m||'')+'</div>');
   var i=o.querySelector('#saCTi');setTimeout(function(){i.focus();},30);
-  i.oninput=function(){var v=i.value.trim();if(!v)return;if(+v===q.c){dg++;ses('win');yeni();ciz('✔');}else if(v.length>=String(q.c).length){yn++;ses('wrong');var c=q.c;yeni();ciz('✘ '+c);}};}
+  i.oninput=function(){var v=i.value.trim();if(!v)return;if(+v===q.c){dg++;window.saStatDogru&&saStatDogru();ses('win');yeni();ciz('✔');}else if(v.length>=String(q.c).length){yn++;ses('wrong');var c=q.c;yeni();ciz('✘ '+c);}};}
  yeni();ciz();
  tm=setInterval(function(){var k=Math.max(0,Math.ceil((bit-Date.now())/1000)),s=document.getElementById('saCTs'),b=document.getElementById('saCTb');if(s){s.textContent='⏱ '+k;s.style.color=k<=10?'#ff5a5a':'#ffd23f';}if(b)b.style.width=(k/60*100)+'%';
   if(k<=0){clearInterval(tm);var E=LS('sa_carpim')||{},rek=dg>(E[n]||0);if(rek){E[n]=dg;LS('sa_carpim',E);}
@@ -12162,6 +12152,42 @@ var esk=window.saMenuAc;if(esk){window.saMenuAc=function(){esk();var m=document.
 })();
 </script>
 <script>/* 11 Ara: dil değişince atasözü de değişsin (TR seçilince Çince kalıyordu) */(function(){var o=window.setLang;if(typeof o!=='function')return;window.setLang=function(l){var r=o.apply(this,arguments);try{window._atasozGuncelle&&window._atasozGuncelle(l);}catch(e){}return r;};try{setLang=window.setLang;}catch(e){}})();document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[id^=splashLang],[id^=lang]');if(!b)return;setTimeout(function(){try{window._atasozGuncelle&&window._atasozGuncelle(currentLang);}catch(x){}},50);},true);</script>
+<script id="saIstatistik">
+/* 24 Ara 2026: 📊 istatistikler BÜTÜN modlarda sayılır (önceden sadece sayı tahmin modu bağlıydı) */
+(function(){
+ var MOD=[
+  [function(){return ebobLives},function(){return ebobScore}],[function(){return islemLives},function(){return islemScore}],
+  [function(){return fonkLives},function(){return fonkScore}],[function(){return sozelLives},function(){return sozelScore}],
+  [function(){return yuzdeLives},function(){return yuzdeScore}],[function(){return sprintLives},function(){return sprintScore}],
+  [function(){return denklemLives},function(){return denklemScore}],[function(){return kesirLives},function(){return kesirScore}],
+  [function(){return oruntuLives},function(){return oruntuScore}],[function(){return hizLives},function(){return hizScore}],
+  [function(){return permLives},function(){return permScore}],[function(){return tytLives},function(){return tytScore}],
+  [null,function(){return axiomPlayerScore}]];
+ var EKR=['gameScreen','ebobGameScreen','islemGameScreen','fonkGameScreen','sozelGameScreen','yuzdeGameScreen','sprintGameScreen','denklemGameScreen','kesirGameScreen','oruntuGameScreen','hizGameScreen','permGameScreen','tytGameScreen','axiomGameScreen'];
+ var g=function(f){try{return f?+f()||0:0}catch(e){return 0}};
+ /* oyundan çıkınca o modun geri sayımı arkada sürmesin (can götürüp ses çalıyordu) */
+ var SAY=[['ebobGameScreen',function(){clearInterval(ebobGuessTimer)}],['islemGameScreen',function(){clearInterval(islemGuessTimerVar)}],['fonkGameScreen',function(){clearInterval(fonkGuessTimerVar)}],['sozelGameScreen',function(){clearInterval(sozelGuessTimerVar)}],['yuzdeGameScreen',function(){clearInterval(yuzdeGuessTimerVar)}],['sprintGameScreen',function(){clearInterval(sprintGuessTimerVar)}],['denklemGameScreen',function(){clearInterval(denklemGuessTimerVar)}],['kesirGameScreen',function(){clearInterval(kesirGuessTimerVar)}],['oruntuGameScreen',function(){clearInterval(oruntuGuessTimerVar)}],['hizGameScreen',function(){clearInterval(hizGuessTimerVar)}],['permGameScreen',function(){clearInterval(permGuessTimerVar)}],['tytGameScreen',function(){clearInterval(tytTimerVar)}],['axiomGameScreen',function(){clearInterval(axiomCountdownTimer)}],['gameScreen',function(){clearInterval(guessTimer)}]];
+ var son=MOD.map(function(m){return [g(m[0]),g(m[1])]});
+ var z1,z2;function kur(){clearInterval(z1);clearInterval(z2);z1=setInterval(yokla,250);z2=setInterval(saniye,1000);}
+ function yokla(){var d=false;
+  MOD.forEach(function(m,i){var c=g(m[0]),p=g(m[1]),o=son[i];
+   if(m[0]&&c<o[0]){gameStats.heartsLost+=o[0]-c;if(c<=0)gameStats.loses++;d=true;}
+   if(p>o[1]){gameStats.dogru++;d=true;}
+   o[0]=c;o[1]=p;});
+  if(d)saveStats();
+  SAY.forEach(function(x){var e=document.getElementById(x[0]);if(!e||getComputedStyle(e).display==='none')try{x[1]()}catch(_){}});}
+ window.saStatDogru=function(){gameStats.dogru++;saveStats();};
+ var acik=function(){return !document.hidden&&(document.getElementById('saCTi')||document.getElementById('saEPin')||EKR.some(function(k){var e=document.getElementById(k);return e&&getComputedStyle(e).display!=='none'}))};
+ function saniye(){if(acik()){gameStats.totalTime++;if(gameStats.totalTime%5===0)saveStats();}
+  var m=document.getElementById('statsModal');if(m&&m.style.display==='flex')setText('statTime',formatPlayTime(gameStats.totalTime));}
+ kur();
+ /* ana menüye dönüş bütün zamanlayıcıları siliyor → yeniden kur */
+ if(typeof window.goToMainScreen==='function'){var am=window.goToMainScreen;window.goToMainScreen=function(){var r=am.apply(this,arguments);kur();return r;};}
+ document.addEventListener('visibilitychange',function(){if(document.hidden)saveStats();});
+ /* TYT: 10 soruyu can bitmeden tamamlamak = kazanılan oyun */
+ if(typeof window.endTYTGame==='function'){var o=window.endTYTGame;window.endTYTGame=function(){try{if(tytLives>0){gameStats.wins++;saveStats();}}catch(e){}return o.apply(this,arguments);};}
+})();
+</script>
 <style id="saMagaza">#splashTestTxt,.splash-test{display:none!important}</style>
 <script id="saMagazaJS">
 /* Mağaza sürümü: "BETA 1" etiketleri ve "test aşamasında" uyarısı gizlenir */
