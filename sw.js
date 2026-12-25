@@ -1,6 +1,6 @@
 // Sayı Avcısı service worker — ÇEVRİMDIŞI MOD: ilk açılışta oyun dosyaları önbelleğe alınır; internet yoksa önbellekten açılır.
 // Sayfa: önce ağ (3 sn zaman aşımı) → yoksa önbellek. Diğer dosyalar ve yazı tipleri: önce önbellek → yoksa ağ (ve kaydet).
-const C='sa-cache-ist1-simge2b';
+const C='sa-cache-ist1-kartopu2';
 const D=["./", "./index.html", "./manifest.json", "./version.json", "./logo.png", "./sa-simge-192.png", "./sa-simge-512.png", "./sa-simge-192-maske.png", "./sa-simge-512-maske.png"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(D.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
